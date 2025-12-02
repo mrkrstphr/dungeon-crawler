@@ -30,7 +30,7 @@ const isInBounds = (
 const manhattanDistance = (x1: number, y1: number, x2: number, y2: number) =>
   Math.abs(x1 - x2) + Math.abs(y1 - y2);
 
-const findCell = (map: Map, target: string): [number, number] | null => {
+export const findCell = (map: Map, target: string): [number, number] | null => {
   for (let y = 0; y < mapHeight(map); y++) {
     for (let x = 0; x < mapWidth(map); x++) {
       if (map[y][x] === target) return [x, y];
