@@ -1,0 +1,5 @@
+@import 'tailwindcss';
+
+body {
+  @apply bg-white dark:bg-stone-950 text-stone-950 dark:text-stone-50;
+}
