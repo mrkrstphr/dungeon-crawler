@@ -30,7 +30,7 @@ function GameMap({
             <div
               key={x}
               onClick={onSelect ? () => onSelect(x, y) : undefined}
-              className={`flex items-center justify-center size-6 border border-stone-300 dark:border-stone-800 rounded-sm ${
+              className={`flex items-center justify-center size-5 md:size-6 border border-stone-300 dark:border-stone-800 rounded-sm ${
                 cell === '1'
                   ? 'bg-stone-200 dark:bg-stone-700'
                   : cell === '2'
@@ -41,25 +41,25 @@ function GameMap({
               }`}
             >
               {cell === 'X' && (
-                <PiStairs className="size-4 fill-black dark:fill-white" />
+                <PiStairs className="size-3 md:size-4 fill-black dark:fill-white" />
               )}
               {cell === 'P' && (
-                <LuSword className="size-4 fill-black dark:fill-white" />
+                <LuSword className="size-3 md:size-4 fill-black dark:fill-white" />
               )}
               {cell === 'M' && (
-                <FaSpaghettiMonsterFlying className="size-4 fill-black dark:fill-white" />
+                <FaSpaghettiMonsterFlying className="size-3 md:size-4 fill-black dark:fill-white" />
               )}
               {cell === 'H' && (
-                <FaRegHeart className="size-4 fill-black dark:fill-white" />
+                <FaRegHeart className="size-3 md:size-4 fill-black dark:fill-white" />
               )}
               {cell === 'C' && (
-                <PiCoinLight className="size-4 fill-black dark:fill-white" />
+                <PiCoinLight className="size-3 md:size-4 fill-black dark:fill-white" />
               )}
               {cell === 'T' && (
-                <PiTreasureChestThin className="size-4 fill-black dark:fill-white" />
+                <PiTreasureChestThin className="size-3 md:size-4 fill-black dark:fill-white" />
               )}
               {cell === 'W' && (
-                <GiSpiderWeb className="size-4 fill-black dark:fill-white" />
+                <GiSpiderWeb className="size-3 md:size-4 fill-black dark:fill-white" />
               )}
             </div>
           ))}
