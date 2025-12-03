@@ -101,8 +101,8 @@ function App() {
         />
       )}
 
-      <h1 className="text-2xl mb-3">Paper Dungeon Crawler</h1>
-      <div className="mb-3">Level {gameState.level}</div>
+      <h1 className="text-2xl mb-3">Dungeon Crawler</h1>
+      <div className="mb-3">Floor {gameState.level}</div>
       <Hud
         coins={gameState.coins}
         health={gameState.health}
