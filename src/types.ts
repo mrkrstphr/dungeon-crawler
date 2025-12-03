@@ -25,4 +25,6 @@ export type GameState = {
   moveTo?: [number, number];
   positions: [number, number][];
   roll?: number;
+  levelMoves: number;
+  totalMoves: number;
 };

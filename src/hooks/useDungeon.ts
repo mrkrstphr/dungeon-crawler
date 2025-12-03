@@ -16,6 +16,8 @@ const createNewGame = (): GameState => {
     coins: 0,
     currentPosition: playerPosition,
     positions: [playerPosition],
+    levelMoves: 0,
+    totalMoves: 0,
   };
 };
 
@@ -79,6 +81,8 @@ function calculateNextMove(state: GameState): Partial<GameState> {
     // TODO: should health pickups be constant or random? map assigned?
     health: tile === 'H' ? Math.min(state.health + 5, maxHealth) : state.health,
     map: newMap,
+    levelMoves: state.levelMoves + 1,
+    totalMoves: state.totalMoves + 1,
   };
 }
 

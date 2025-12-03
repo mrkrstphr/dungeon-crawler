@@ -4,6 +4,7 @@ import { FaRegHeart, FaSpaghettiMonsterFlying } from 'react-icons/fa6';
 import { GiSpiderWeb } from 'react-icons/gi';
 import { LuSword } from 'react-icons/lu';
 import { PiCoinLight, PiStairs, PiTreasureChestThin } from 'react-icons/pi';
+import { Hud } from './components/Hud';
 import { RollingDie } from './components/RollingDie';
 import { useDungeon } from './hooks/useDungeon';
 import { computeAllowedMoves } from './lib/computeAllowedMoves';
@@ -90,20 +91,11 @@ function App() {
     <div className="p-3 text-center">
       <h1 className="text-2xl mb-3">Paper Dungeon Crawler</h1>
       <div className="mb-3">Level {gameState.level}</div>
-      <div className="mb-3 flex items-center gap-8 justify-center">
-        <div className="flex items-center gap-2">
-          <div className="">Health:</div>
-          <div className="bg-green-700 py-px px-1.5 text-sm rounded-sm">
-            {gameState.health}
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="">Coins:</div>
-          <div className="bg-yellow-700 py-px px-1.5 text-sm rounded-sm">
-            {gameState.coins}
-          </div>
-        </div>
-      </div>
+      <Hud
+        coins={gameState.coins}
+        health={gameState.health}
+        moves={gameState.levelMoves}
+      />
       <div className="items-center flex flex-col gap-px mb-8">
         <GameMap
           map={gameState.map}
