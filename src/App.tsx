@@ -1,14 +1,23 @@
 import { omit } from 'ramda';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FaRegHeart, FaSpaghettiMonsterFlying } from 'react-icons/fa6';
 import { GiSpiderWeb } from 'react-icons/gi';
 import { LuSword } from 'react-icons/lu';
 import { PiCoinLight, PiStairs, PiTreasureChestThin } from 'react-icons/pi';
 import { RollingDie } from './components/RollingDie';
 import { useDungeon } from './hooks/useDungeon';
+import { computeAllowedMoves } from './lib/computeAllowedMoves';
 import type { Map } from './types';
 
-function GameMap({ map }: { map: Map }) {
+function GameMap({
+  map,
+  allowedMoves,
+  onSelect,
+}: {
+  map: Map;
+  allowedMoves?: Set<string>;
+  onSelect?: (x: number, y: number) => void;
+}) {
   return (
     <div>
       {map.map((row, y) => (
@@ -16,11 +25,14 @@ function GameMap({ map }: { map: Map }) {
           {row.map((cell, x) => (
             <div
               key={x}
+              onClick={onSelect ? () => onSelect(x, y) : undefined}
               className={`flex items-center justify-center size-6 border border-stone-300 dark:border-stone-800 rounded-sm ${
                 cell === '1'
                   ? 'bg-stone-200 dark:bg-stone-700'
                   : cell === '2'
                   ? 'bg-stone-300 dark:bg-stone-600'
+                  : allowedMoves && allowedMoves.has(`${x},${y}`)
+                  ? 'bg-blue-300/40 cursor-pointer'
                   : 'bg-transparent'
               }`}
             >
@@ -54,8 +66,22 @@ function GameMap({ map }: { map: Map }) {
 }
 
 function App() {
-  const { gameState, newGame, rollDie } = useDungeon();
+  const { gameState, newGame, rollDie, startMove, updateMove } = useDungeon();
   const [isRolling, setIsRolling] = useState(false);
+
+  useEffect(() => {
+    let movementInterval: number | null = null;
+
+    if (gameState.mode === 'moving') {
+      movementInterval = setInterval(() => {
+        updateMove();
+      }, 600);
+    }
+
+    return () => {
+      if (movementInterval) clearTimeout(movementInterval);
+    };
+  }, [gameState.mode, updateMove]);
 
   const url = new URL(window.location.href);
   const debugMode = url.searchParams.get('debug') !== null;
@@ -79,7 +105,27 @@ function App() {
         </div>
       </div>
       <div className="items-center flex flex-col gap-px mb-8">
-        <GameMap map={gameState.map} />
+        <GameMap
+          map={gameState.map}
+          allowedMoves={
+            gameState.mode === 'selectMove' && gameState.roll
+              ? computeAllowedMoves(gameState.map, gameState.roll)
+              : undefined
+          }
+          onSelect={
+            gameState.mode === 'selectMove' && gameState.roll
+              ? (x, y) => {
+                  const allowed = computeAllowedMoves(
+                    gameState.map,
+                    gameState.roll!,
+                  );
+                  if (allowed.has(`${x},${y}`)) {
+                    startMove(x, y);
+                  }
+                }
+              : undefined
+          }
+        />
       </div>
 
       <div className="flex flex-col gap-3 items-center justify-center">
@@ -92,11 +138,10 @@ function App() {
           }}
           onValueChange={(roll) => {
             rollDie(roll);
-            // setGameState({ ...gameState, mode: 'move', roll });
             setIsRolling(false);
           }}
         />
-        {gameState.mode === 'move' && gameState.roll && (
+        {gameState.mode === 'selectMove' && gameState.roll && (
           <div>
             You rolled a {gameState.roll}! You can move{' '}
             {gameState.roll % 2 === 0 ? 'orthogonally' : 'diagonally'}.

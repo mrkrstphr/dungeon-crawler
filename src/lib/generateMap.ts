@@ -1,23 +1,15 @@
 import { curry, pipe } from 'ramda';
-import type { Map } from '../types';
+import { Tiles, type Map, type TileType } from '../types';
+import { findCell, isWall, mapHeight, mapWidth } from './map';
 
 const MAX_PLACEMENT_ATTEMPTS = 100;
 
-// Cell type constants
-const EMPTY = '0';
-const WALL_1 = '1';
-const WALL_2 = '2';
-
 // Helper functions
-const mapWidth = (map: Map) => map[0].length;
-const mapHeight = (map: Map) => map.length;
-
 const randomInt = (min: number, max: number) =>
   Math.floor(Math.random() * (max - min + 1)) + min;
 
-const randomWallType = () => (Math.random() < 0.5 ? WALL_1 : WALL_2);
-
-const isWall = (cell: string) => cell === WALL_1 || cell === WALL_2;
+const randomWallType = () =>
+  Math.random() < 0.5 ? Tiles.WALL_1 : Tiles.WALL_2;
 
 const isInBounds = (
   width: number,
@@ -29,15 +21,6 @@ const isInBounds = (
 
 const manhattanDistance = (x1: number, y1: number, x2: number, y2: number) =>
   Math.abs(x1 - x2) + Math.abs(y1 - y2);
-
-export const findCell = (map: Map, target: string): [number, number] | null => {
-  for (let y = 0; y < mapHeight(map); y++) {
-    for (let x = 0; x < mapWidth(map); x++) {
-      if (map[y][x] === target) return [x, y];
-    }
-  }
-  return null;
-};
 
 // Wall building helpers
 const drawWallLine = (
@@ -68,7 +51,7 @@ const addGapsToWall = (
       const pos = gapStart + k;
       if (pos >= start && pos <= end) {
         const [x, y] = isHorizontal ? [pos, fixed] : [fixed, pos];
-        map[y][x] = EMPTY;
+        map[y][x] = Tiles.EMPTY;
       }
     }
   }
@@ -84,7 +67,7 @@ const addGapsToWall = (
  * @returns A new map with items placed
  */
 function placeItemsWithSpacing(
-  itemChar: string,
+  itemChar: TileType,
   minCount: number,
   maxCount: number,
   minSpacing: number,
@@ -108,7 +91,7 @@ function placeItemsWithSpacing(
         ([x, y]) => manhattanDistance(itemX, itemY, x, y) >= minSpacing,
       );
 
-      if (newMap[itemY][itemX] === EMPTY && isFarEnough) {
+      if (newMap[itemY][itemX] === Tiles.EMPTY && isFarEnough) {
         break;
       }
     } while (attempts < MAX_PLACEMENT_ATTEMPTS);
@@ -132,7 +115,7 @@ const placeItemsWithSpacingCurried = curry(placeItemsWithSpacing) as (
 // Generates an entirely empty map with the given dimensions
 function createEmptyMap(width: number, height: number): Map {
   return Array.from({ length: height }, () =>
-    Array.from({ length: width }, () => EMPTY),
+    Array.from({ length: width }, () => Tiles.EMPTY),
   );
 }
 
@@ -196,7 +179,8 @@ function buildInnerWalls(map: Map): Map {
             [y, x + 1],
           ].some(
             ([ny, nx]) =>
-              isInBounds(width, height, nx, ny, 1) && newMap[ny][nx] === EMPTY,
+              isInBounds(width, height, nx, ny, 1) &&
+              newMap[ny][nx] === Tiles.EMPTY,
           );
           if (adjacentEmpty) {
             wallPositions.push([y, x]);
@@ -217,7 +201,8 @@ function buildInnerWalls(map: Map): Map {
       ];
       const emptyDirections = directions.filter(
         ([ny, nx]) =>
-          isInBounds(width, height, nx, ny, 1) && newMap[ny][nx] === EMPTY,
+          isInBounds(width, height, nx, ny, 1) &&
+          newMap[ny][nx] === Tiles.EMPTY,
       );
 
       if (emptyDirections.length > 0) {
@@ -263,7 +248,7 @@ function ensureAccessibility(newMap: Map): void {
     startY = -1;
   for (let y = 1; y < height - 1 && startX === -1; y++) {
     for (let x = 1; x < width - 1; x++) {
-      if (newMap[y][x] === EMPTY) {
+      if (newMap[y][x] === Tiles.EMPTY) {
         startX = x;
         startY = y;
         break;
@@ -280,7 +265,7 @@ function ensureAccessibility(newMap: Map): void {
   const allEmptyCells: [number, number][] = [];
   for (let y = 1; y < height - 1; y++) {
     for (let x = 1; x < width - 1; x++) {
-      if (newMap[y][x] === EMPTY) {
+      if (newMap[y][x] === Tiles.EMPTY) {
         allEmptyCells.push([x, y]);
       }
     }
@@ -328,14 +313,14 @@ function ensureAccessibility(newMap: Map): void {
           );
 
           if (hasAccessibleNeighbor) {
-            newMap[ny][nx] = EMPTY;
+            newMap[ny][nx] = Tiles.EMPTY;
             return ensureAccessibility(newMap); // Re-check recursively
           }
           continue; // Don't continue through walls
         }
 
         // Continue searching through empty spaces
-        if (newMap[ny][nx] === EMPTY) {
+        if (newMap[ny][nx] === Tiles.EMPTY) {
           queue.push([nx, ny, 0]);
         }
       }
@@ -394,12 +379,12 @@ function placePlayerStart(existingMap: Map): Map {
     attempts++;
   } while (
     attempts < MAX_PLACEMENT_ATTEMPTS &&
-    (map[playerY][playerX] !== EMPTY ||
+    (map[playerY][playerX] !== Tiles.EMPTY ||
       manhattanDistance(playerX, playerY, exitX, exitY) < minDistance)
   );
 
   if (attempts < MAX_PLACEMENT_ATTEMPTS) {
-    map[playerY][playerX] = 'P';
+    map[playerY][playerX] = Tiles.PLAYER;
   }
 
   return map;
@@ -411,11 +396,11 @@ export function generateMap(width: number, height: number): Map {
     buildInnerWalls,
     placeExit,
     placePlayerStart,
-    placeItemsWithSpacingCurried('M', 5, 10, 4),
-    placeItemsWithSpacingCurried('H', 2, 3, 5),
-    placeItemsWithSpacingCurried('C', 3, 5, 4),
-    placeItemsWithSpacingCurried('W', 1, 3, 6),
-    placeItemsWithSpacingCurried('T', 0, 1, 0),
+    placeItemsWithSpacingCurried(Tiles.MONSTER, 5, 10, 4),
+    placeItemsWithSpacingCurried(Tiles.HEALTH, 2, 3, 5),
+    placeItemsWithSpacingCurried(Tiles.COIN, 3, 5, 4),
+    placeItemsWithSpacingCurried(Tiles.WEB, 1, 3, 6),
+    placeItemsWithSpacingCurried(Tiles.TREASURE, 0, 1, 0),
   )(createEmptyMap(width, height)) as Map;
 
   return map;

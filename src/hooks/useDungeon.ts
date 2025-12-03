@@ -1,10 +1,12 @@
 import { useEffect, useReducer } from 'react';
 import { GRID_HEIGHT, GRID_WIDTH } from '../constants';
-import { findCell, generateMap } from '../lib/generateMap';
+import { generateMap } from '../lib/generateMap';
+import { findCell } from '../lib/map';
 import type { GameState } from '../types';
 
 const createNewGame = (): GameState => {
   const map = generateMap(GRID_WIDTH, GRID_HEIGHT);
+  const playerPosition = findCell(map, 'P')!;
 
   return {
     level: 1,
@@ -12,18 +14,82 @@ const createNewGame = (): GameState => {
     map,
     health: 20,
     coins: 0,
-    positions: [findCell(map, 'P')!],
+    currentPosition: playerPosition,
+    positions: [playerPosition],
   };
 };
 
 type GameAction =
   | { type: 'ROLL_DIE'; value: number }
+  | { type: 'START_MOVE'; x: number; y: number }
+  | { type: 'UPDATE_MOVE' }
   | { type: 'NEW_GAME'; state: GameState };
+
+// Calculate the next, incremental move towards the target position
+function calculateNextMove(state: GameState): Partial<GameState> {
+  if (!state.moveTo) {
+    return { mode: 'roll' };
+  }
+
+  const [currentX, currentY] = state.currentPosition;
+  const [targetX, targetY] = state.moveTo;
+
+  if (currentX === targetX && currentY === targetY) {
+    return {
+      mode: 'roll',
+      moveTo: undefined,
+    };
+  }
+
+  const deltaX = targetX - currentX;
+  const deltaY = targetY - currentY;
+
+  const nextX = currentX + Math.sign(deltaX);
+  const nextY = currentY + Math.sign(deltaY);
+
+  const tile = state.map[nextY][nextX];
+
+  // update the map to put the player at the new position
+  // replace old player position with empty space
+  const newMap = state.map.map((row, y) =>
+    row.map((cell, x) =>
+      x === currentX && y === currentY
+        ? '0'
+        : x === nextX && y === nextY
+        ? 'P'
+        : cell,
+    ),
+  );
+
+  // TODO: store this elsewhere so we can apply potions + leveling up
+  const maxHealth = 20;
+
+  // TODO: how do we handle battles/monsters?
+
+  // TODO: how do we handle treasures?
+
+  // TODO: how do we handle exit?
+
+  return {
+    mode: currentX === nextX && currentY === nextY ? 'roll' : 'moving',
+    positions: [...state.positions, [nextX, nextY]],
+    currentPosition: [nextX, nextY],
+    // TODO: should coins be constant or random? map assigned?
+    coins: tile === 'C' ? state.coins + 3 : state.coins,
+    // TODO: should health pickups be constant or random? map assigned?
+    health: tile === 'H' ? Math.min(state.health + 5, maxHealth) : state.health,
+    map: newMap,
+  };
+}
 
 function reducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'ROLL_DIE':
-      return { ...state, mode: 'move', roll: action.value };
+      return { ...state, mode: 'selectMove', roll: action.value };
+    case 'START_MOVE':
+      return { ...state, mode: 'moving', moveTo: [action.x, action.y] };
+    case 'UPDATE_MOVE':
+      return { ...state, ...calculateNextMove(state) };
     case 'NEW_GAME':
       return action.state;
   }
@@ -46,6 +112,9 @@ export function useDungeon() {
 
   const rollDie = (value: number) => dispatch({ type: 'ROLL_DIE', value });
   const newGame = () => dispatch({ type: 'NEW_GAME', state: createNewGame() });
+  const startMove = (x: number, y: number) =>
+    dispatch({ type: 'START_MOVE', x, y });
+  const updateMove = () => dispatch({ type: 'UPDATE_MOVE' });
 
-  return { gameState: state, newGame, rollDie };
+  return { gameState: state, newGame, rollDie, startMove, updateMove };
 }
