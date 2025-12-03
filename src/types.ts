@@ -27,4 +27,5 @@ export type GameState = {
   roll?: number;
   levelMoves: number;
   totalMoves: number;
+  messages: string[];
 };

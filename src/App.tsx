@@ -1,26 +1,29 @@
-import { omit } from 'ramda';
+import { head, omit } from 'ramda';
 import { useEffect, useState } from 'react';
 import { FaRegHeart, FaSpaghettiMonsterFlying } from 'react-icons/fa6';
 import { GiSpiderWeb } from 'react-icons/gi';
-import { LuSword } from 'react-icons/lu';
+import { LuMessageSquareWarning, LuSword } from 'react-icons/lu';
 import { PiCoinLight, PiStairs, PiTreasureChestThin } from 'react-icons/pi';
 import { Hud } from './components/Hud';
+import { Messages } from './components/Messages';
 import { RollingDie } from './components/RollingDie';
 import { useDungeon } from './hooks/useDungeon';
 import { computeAllowedMoves } from './lib/computeAllowedMoves';
 import type { Map } from './types';
 
 function GameMap({
+  className,
   map,
   allowedMoves,
   onSelect,
 }: {
+  className?: string;
   map: Map;
   allowedMoves?: Set<string>;
   onSelect?: (x: number, y: number) => void;
 }) {
   return (
-    <div>
+    <div className={className}>
       {map.map((row, y) => (
         <div key={y} className="flex items-center gap-px">
           {row.map((cell, x) => (
@@ -69,6 +72,7 @@ function GameMap({
 function App() {
   const { gameState, newGame, rollDie, startMove, updateMove } = useDungeon();
   const [isRolling, setIsRolling] = useState(false);
+  const [messagesOpen, setMessagesOpen] = useState(false);
 
   useEffect(() => {
     let movementInterval: number | null = null;
@@ -89,6 +93,14 @@ function App() {
 
   return (
     <div className="p-3 text-center">
+      {messagesOpen && (
+        <Messages
+          open
+          messages={gameState.messages}
+          onClose={() => setMessagesOpen(false)}
+        />
+      )}
+
       <h1 className="text-2xl mb-3">Paper Dungeon Crawler</h1>
       <div className="mb-3">Level {gameState.level}</div>
       <Hud
@@ -98,6 +110,7 @@ function App() {
       />
       <div className="items-center flex flex-col gap-px mb-8">
         <GameMap
+          className="mb-4"
           map={gameState.map}
           allowedMoves={
             gameState.mode === 'selectMove' && gameState.roll
@@ -118,35 +131,41 @@ function App() {
               : undefined
           }
         />
-      </div>
 
-      <div className="flex flex-col gap-3 items-center justify-center">
-        <RollingDie
-          enabled={gameState.mode === 'roll'}
-          isRolling={isRolling}
-          value={gameState.roll ?? 1}
-          onClick={() => {
-            if (!isRolling) setIsRolling(true);
-          }}
-          onValueChange={(roll) => {
-            rollDie(roll);
-            setIsRolling(false);
-          }}
-        />
-        {gameState.mode === 'selectMove' && gameState.roll && (
-          <div>
-            You rolled a {gameState.roll}! You can move{' '}
-            {gameState.roll % 2 === 0 ? 'orthogonally' : 'diagonally'}.
+        <div className="mb-4 text-sm text-stone-500 dark:text-stone-400 flex items-center gap-2 justify-center">
+          <span>{head(gameState.messages)}</span>
+          {gameState.messages.length > 1 && (
+            <>
+              <LuMessageSquareWarning
+                onClick={() => setMessagesOpen(true)}
+                className="text-orange-500 cursor-pointer"
+              />
+            </>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-3 items-center justify-center">
+          <RollingDie
+            enabled={gameState.mode === 'roll'}
+            isRolling={isRolling}
+            value={gameState.roll ?? 1}
+            onClick={() => {
+              if (!isRolling) setIsRolling(true);
+            }}
+            onValueChange={(roll) => {
+              rollDie(roll);
+              setIsRolling(false);
+            }}
+          />
+
+          <div className="mt-8">
+            <button
+              className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
+              onClick={() => newGame()}
+            >
+              New Game
+            </button>
           </div>
-        )}
-        {gameState.mode === 'roll' && <div>Click the die to roll!</div>}
-        <div className="mt-8">
-          <button
-            className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
-            onClick={() => newGame()}
-          >
-            New Game
-          </button>
         </div>
       </div>
 

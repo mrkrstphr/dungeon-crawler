@@ -18,6 +18,7 @@ const createNewGame = (): GameState => {
     positions: [playerPosition],
     levelMoves: 0,
     totalMoves: 0,
+    messages: ['Welcome to the Dungeon! Click the die to roll.'],
   };
 };
 
@@ -40,6 +41,7 @@ function calculateNextMove(state: GameState): Partial<GameState> {
     return {
       mode: 'roll',
       moveTo: undefined,
+      messages: ['Move complete. Click the die to roll.', ...state.messages],
     };
   }
 
@@ -73,7 +75,6 @@ function calculateNextMove(state: GameState): Partial<GameState> {
   // TODO: how do we handle exit?
 
   return {
-    mode: currentX === nextX && currentY === nextY ? 'roll' : 'moving',
     positions: [...state.positions, [nextX, nextY]],
     currentPosition: [nextX, nextY],
     // TODO: should coins be constant or random? map assigned?
@@ -83,13 +84,29 @@ function calculateNextMove(state: GameState): Partial<GameState> {
     map: newMap,
     levelMoves: state.levelMoves + 1,
     totalMoves: state.totalMoves + 1,
+    messages: [
+      tile === 'C'
+        ? 'You found 3 coins!'
+        : tile === 'H'
+        ? 'You found a health potion! +5 Health.'
+        : undefined,
+      ...state.messages,
+    ].filter(Boolean) as string[],
   };
 }
 
 function reducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'ROLL_DIE':
-      return { ...state, mode: 'selectMove', roll: action.value };
+      return {
+        ...state,
+        mode: 'selectMove',
+        roll: action.value,
+        messages: [
+          `You rolled a ${action.value}. Select your move.`,
+          ...state.messages,
+        ],
+      };
     case 'START_MOVE':
       return { ...state, mode: 'moving', moveTo: [action.x, action.y] };
     case 'UPDATE_MOVE':
