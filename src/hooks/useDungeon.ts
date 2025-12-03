@@ -1,8 +1,9 @@
 import { useEffect, useReducer } from 'react';
 import { GRID_HEIGHT, GRID_WIDTH } from '../constants';
+import { computeAllowedMoves } from '../lib/computeAllowedMoves';
 import { generateMap } from '../lib/generateMap';
 import { findCell } from '../lib/map';
-import type { GameState } from '../types';
+import { Tiles, type GameState } from '../types';
 
 const createNewGame = (): GameState => {
   const map = generateMap(GRID_WIDTH, GRID_HEIGHT);
@@ -37,14 +38,6 @@ function calculateNextMove(state: GameState): Partial<GameState> {
   const [currentX, currentY] = state.currentPosition;
   const [targetX, targetY] = state.moveTo;
 
-  if (currentX === targetX && currentY === targetY) {
-    return {
-      mode: 'roll',
-      moveTo: undefined,
-      messages: ['Move complete. Click the die to roll.', ...state.messages],
-    };
-  }
-
   const deltaX = targetX - currentX;
   const deltaY = targetY - currentY;
 
@@ -68,13 +61,35 @@ function calculateNextMove(state: GameState): Partial<GameState> {
   // TODO: store this elsewhere so we can apply potions + leveling up
   const maxHealth = 20;
 
-  // TODO: how do we handle battles/monsters?
+  if (tile === Tiles.MONSTER) {
+    // TODO: set mode to 'battle' and handle separately
+  }
 
-  // TODO: how do we handle treasures?
+  if (tile === Tiles.TREASURE) {
+    // TODO: set mode to 'treasure' and handle separately
+  }
 
-  // TODO: how do we handle exit?
+  if (tile === Tiles.EXIT) {
+    const nextMap = generateMap(GRID_WIDTH, GRID_HEIGHT);
+    return {
+      mode: 'roll',
+      moveTo: undefined,
+      levelMoves: 0,
+      map: nextMap,
+      level: state.level + 1,
+      currentPosition: findCell(nextMap, 'P')!,
+      positions: [findCell(nextMap, 'P')!],
+      messages: [
+        'You found the exit; descending to the next floor. Click the die to roll.',
+        ...state.messages,
+      ],
+    };
+  }
+
+  const isMovementComplete = nextX === targetX && nextY === targetY;
 
   return {
+    mode: isMovementComplete ? 'roll' : 'moving',
     positions: [...state.positions, [nextX, nextY]],
     currentPosition: [nextX, nextY],
     // TODO: should coins be constant or random? map assigned?
@@ -85,6 +100,7 @@ function calculateNextMove(state: GameState): Partial<GameState> {
     levelMoves: state.levelMoves + 1,
     totalMoves: state.totalMoves + 1,
     messages: [
+      isMovementComplete ? 'Move complete. Click the die to roll.' : undefined,
       tile === 'C'
         ? 'You found 3 coins!'
         : tile === 'H'
@@ -92,12 +108,28 @@ function calculateNextMove(state: GameState): Partial<GameState> {
         : undefined,
       ...state.messages,
     ].filter(Boolean) as string[],
+    moveTo: isMovementComplete ? undefined : state.moveTo,
   };
 }
 
 function reducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'ROLL_DIE':
+      // TODO: extract this into a function
+      // eslint-disable-next-line no-case-declarations
+      const allowedMoves = computeAllowedMoves(state.map, action.value);
+
+      if (allowedMoves.size === 0) {
+        return {
+          ...state,
+          mode: 'roll',
+          messages: [
+            `Oops! You rolled a ${action.value}, but there are no valid moves. Roll again.`,
+            ...state.messages,
+          ],
+        };
+      }
+
       return {
         ...state,
         mode: 'selectMove',
