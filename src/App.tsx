@@ -102,11 +102,11 @@ function App() {
       )}
 
       <h1 className="text-2xl mb-3">Dungeon Crawler</h1>
-      <div className="mb-3">Floor {gameState.level}</div>
+      <div className="mb-3">Floor {gameState.floor}</div>
       <Hud
         coins={gameState.coins}
         health={gameState.health}
-        moves={gameState.levelMoves}
+        moves={gameState.floorMoves}
       />
       <div className="items-center flex flex-col gap-px mb-8">
         <GameMap

@@ -10,14 +10,14 @@ const createNewGame = (): GameState => {
   const playerPosition = findCell(map, 'P')!;
 
   return {
-    level: 1,
+    floor: 1,
     mode: 'roll',
     map,
     health: 20,
     coins: 0,
     currentPosition: playerPosition,
     positions: [playerPosition],
-    levelMoves: 0,
+    floorMoves: 0,
     totalMoves: 0,
     messages: ['Welcome to the Dungeon! Click the die to roll.'],
   };
@@ -74,9 +74,9 @@ function calculateNextMove(state: GameState): Partial<GameState> {
     return {
       mode: 'roll',
       moveTo: undefined,
-      levelMoves: 0,
+      floorMoves: 0,
       map: nextMap,
-      level: state.level + 1,
+      floor: state.floor + 1,
       currentPosition: findCell(nextMap, 'P')!,
       positions: [findCell(nextMap, 'P')!],
       messages: [
@@ -97,7 +97,7 @@ function calculateNextMove(state: GameState): Partial<GameState> {
     // TODO: should health pickups be constant or random? map assigned?
     health: tile === 'H' ? Math.min(state.health + 5, maxHealth) : state.health,
     map: newMap,
-    levelMoves: state.levelMoves + 1,
+    floorMoves: state.floorMoves + 1,
     totalMoves: state.totalMoves + 1,
     messages: [
       isMovementComplete ? 'Move complete. Click the die to roll.' : undefined,

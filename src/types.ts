@@ -16,8 +16,8 @@ export type TileType = (typeof Tiles)[keyof typeof Tiles];
 export type Map = TileType[][];
 
 export type GameState = {
-  level: number;
-  mode: 'roll' | 'selectMove' | 'moving' | 'shop';
+  floor: number;
+  mode: 'roll' | 'selectMove' | 'moving' | 'shop' | 'battle' | 'treasure';
   map: Map;
   health: number;
   coins: number;
@@ -25,7 +25,7 @@ export type GameState = {
   moveTo?: [number, number];
   positions: [number, number][];
   roll?: number;
-  levelMoves: number;
+  floorMoves: number;
   totalMoves: number;
   messages: string[];
 };
