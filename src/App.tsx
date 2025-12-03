@@ -161,7 +161,11 @@ function App() {
           <div className="mt-8">
             <button
               className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
-              onClick={() => newGame()}
+              onClick={() => {
+                if (confirm('Are you sure you want to start a new game?')) {
+                  newGame();
+                }
+              }}
             >
               New Game
             </button>
