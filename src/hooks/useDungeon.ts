@@ -2,12 +2,12 @@ import { useEffect, useReducer } from 'react';
 import { GRID_HEIGHT, GRID_WIDTH } from '../constants';
 import { computeAllowedMoves } from '../lib/computeAllowedMoves';
 import { generateMap } from '../lib/generateMap';
-import { findCell } from '../lib/map';
-import { Tiles, type GameState } from '../types';
+import { findPlayer } from '../lib/map';
+import { Tiles, type GameState, type Map } from '../types';
 
 const createNewGame = (): GameState => {
   const map = generateMap(GRID_WIDTH, GRID_HEIGHT);
-  const playerPosition = findCell(map, 'P')!;
+  const playerPosition = findPlayer(map);
 
   return {
     floor: 1,
@@ -51,9 +51,9 @@ function calculateNextMove(state: GameState): Partial<GameState> {
   const newMap = state.map.map((row, y) =>
     row.map((cell, x) =>
       x === currentX && y === currentY
-        ? '0'
+        ? Tiles.EMPTY
         : x === nextX && y === nextY
-        ? 'P'
+        ? Tiles.PLAYER
         : cell,
     ),
   );
@@ -71,14 +71,16 @@ function calculateNextMove(state: GameState): Partial<GameState> {
 
   if (tile === Tiles.EXIT) {
     const nextMap = generateMap(GRID_WIDTH, GRID_HEIGHT);
+    const playerPos = findPlayer(nextMap);
+
     return {
       mode: 'roll',
       moveTo: undefined,
       floorMoves: 0,
       map: nextMap,
       floor: state.floor + 1,
-      currentPosition: findCell(nextMap, 'P')!,
-      positions: [findCell(nextMap, 'P')!],
+      currentPosition: playerPos,
+      positions: [playerPos],
       messages: [
         'You found the exit; descending to the next floor. Click the die to roll.',
         ...state.messages,
@@ -93,17 +95,20 @@ function calculateNextMove(state: GameState): Partial<GameState> {
     positions: [...state.positions, [nextX, nextY]],
     currentPosition: [nextX, nextY],
     // TODO: should coins be constant or random? map assigned?
-    coins: tile === 'C' ? state.coins + 3 : state.coins,
+    coins: tile === Tiles.COIN ? state.coins + 3 : state.coins,
     // TODO: should health pickups be constant or random? map assigned?
-    health: tile === 'H' ? Math.min(state.health + 5, maxHealth) : state.health,
+    health:
+      tile === Tiles.HEALTH
+        ? Math.min(state.health + 5, maxHealth)
+        : state.health,
     map: newMap,
     floorMoves: state.floorMoves + 1,
     totalMoves: state.totalMoves + 1,
     messages: [
       isMovementComplete ? 'Move complete. Click the die to roll.' : undefined,
-      tile === 'C'
+      tile === Tiles.COIN
         ? 'You found 3 coins!'
-        : tile === 'H'
+        : tile === Tiles.HEALTH
         ? 'You found a health potion! +5 Health.'
         : undefined,
       ...state.messages,
@@ -112,14 +117,14 @@ function calculateNextMove(state: GameState): Partial<GameState> {
   };
 }
 
+function canMakeMoves(map: Map, moves: number) {
+  return computeAllowedMoves(map, moves).size > 0;
+}
+
 function reducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'ROLL_DIE':
-      // TODO: extract this into a function
-      // eslint-disable-next-line no-case-declarations
-      const allowedMoves = computeAllowedMoves(state.map, action.value);
-
-      if (allowedMoves.size === 0) {
+      if (!canMakeMoves(state.map, action.value)) {
         return {
           ...state,
           mode: 'roll',

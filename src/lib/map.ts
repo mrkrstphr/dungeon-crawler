@@ -14,3 +14,9 @@ export const findCell = (map: Map, target: string): [number, number] | null => {
   }
   return null;
 };
+
+export const findPlayer = (map: Map): [number, number] => {
+  const position = findCell(map, Tiles.PLAYER);
+  if (!position) throw new Error('Player not found on the map');
+  return position;
+};

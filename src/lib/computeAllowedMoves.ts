@@ -1,11 +1,11 @@
 import { Tiles, type Map, type TileType } from '../types';
-import { findCell, isWall } from './map';
+import { findPlayer, isWall } from './map';
 
 // Determine where the player is allowed to move on the map based on their roll score
 export function computeAllowedMoves(map: Map, roll: number): Set<string> {
   const allowed = new Set<string>();
 
-  const playerPos = findCell(map, 'P');
+  const playerPos = findPlayer(map);
   if (!playerPos) return allowed;
 
   const isEven = roll % 2 === 0;
