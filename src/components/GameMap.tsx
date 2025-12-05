@@ -1,11 +1,57 @@
 import { useMode } from '../hooks/useMode';
 import { useRoll } from '../hooks/useRoll';
 import { useStartMoveAction } from '../hooks/useStartMoveAction';
+import { classNames } from '../lib/classNames';
 import { computeAllowedMoves } from '../lib/computeAllowedMoves';
-import type { Map } from '../types';
-import { Icon } from './Icon';
+import { isWall } from '../lib/map';
+import { Tiles, type Map, type TileType } from '../types';
+import { Icon, type IconProps } from './Icon';
+import { Block } from './map/Block';
+import { WallBlock } from './map/WallBlock';
 
-const iconClasses = 'size-3 md:size-4';
+const tileIconMap: Partial<Record<TileType, IconProps['type']>> = {
+  [Tiles.COIN]: 'coin',
+  [Tiles.EXIT]: 'stairs',
+  [Tiles.HEALTH]: 'heart',
+  [Tiles.MONSTER]: 'monster',
+  [Tiles.PLAYER]: 'player',
+  [Tiles.TREASURE]: 'treasure',
+  [Tiles.WEB]: 'web',
+};
+
+function RenderBlock({
+  cell,
+  isAllowed,
+  onClick,
+}: {
+  cell: TileType;
+  isAllowed?: boolean;
+  onClick: () => void;
+}) {
+  const classes = classNames(
+    'size-3 md:size-4',
+    isAllowed ? 'bg-blue-300/40 cursor-pointer' : 'bg-transparent',
+  );
+
+  const props = {
+    className: classes,
+    onClick,
+  };
+
+  if (cell in tileIconMap) {
+    return (
+      <Block {...props}>
+        <Icon type={tileIconMap[cell]!} className={classes} />
+      </Block>
+    );
+  }
+
+  if (isWall(cell)) {
+    return <WallBlock type={cell} />;
+  }
+
+  return <Block {...props} />;
+}
 
 export function GameMap({ className, map }: { className?: string; map: Map }) {
   const mode = useMode();
@@ -29,27 +75,12 @@ export function GameMap({ className, map }: { className?: string; map: Map }) {
       {map.map((row, y) => (
         <div key={y} className="flex items-center gap-px">
           {row.map((cell, x) => (
-            <div
+            <RenderBlock
               key={x}
+              cell={cell}
+              isAllowed={allowedMoves && allowedMoves.has(`${x},${y}`)}
               onClick={handleCellSelect(x, y)}
-              className={`flex items-center justify-center size-5 md:size-6 border border-stone-300 dark:border-stone-800 rounded-sm ${
-                cell === '1'
-                  ? 'bg-stone-200 dark:bg-stone-700'
-                  : cell === '2'
-                  ? 'bg-stone-300 dark:bg-stone-600'
-                  : allowedMoves && allowedMoves.has(`${x},${y}`)
-                  ? 'bg-blue-300/40 cursor-pointer'
-                  : 'bg-transparent'
-              }`}
-            >
-              {cell === 'X' && <Icon type="stairs" className={iconClasses} />}
-              {cell === 'P' && <Icon type="player" className={iconClasses} />}
-              {cell === 'M' && <Icon type="monster" className={iconClasses} />}
-              {cell === 'H' && <Icon type="heart" className={iconClasses} />}
-              {cell === 'C' && <Icon type="coin" className={iconClasses} />}
-              {cell === 'T' && <Icon type="treasure" className={iconClasses} />}
-              {cell === 'W' && <Icon type="web" className={iconClasses} />}
-            </div>
+            />
           ))}
         </div>
       ))}
