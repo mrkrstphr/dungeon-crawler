@@ -1,6 +1,7 @@
-import { head, omit } from 'ramda';
+import { head } from 'ramda';
 import { useState } from 'react';
 import { BattleMode } from './components/BattleMode';
+import { Debug } from './components/Debug';
 import { GameMap } from './components/GameMap';
 import { Hud } from './components/Hud';
 import { Icon } from './components/Icon';
@@ -18,9 +19,6 @@ function App() {
   const rollDie = useRollDie();
 
   useMoveAdvancer();
-
-  const url = new URL(window.location.href);
-  const debugMode = url.searchParams.get('debug') !== null;
 
   return (
     <div className="p-3 text-center">
@@ -97,14 +95,7 @@ function App() {
         </div>
       </div>
 
-      {debugMode && (
-        <div className="mt-6 p-3  mx-auto my-8 border border-stone-400 dark:border-stone-700 rounded bg-stone-100 dark:bg-stone-900 text-left text-sm max-w-2/3">
-          <div className="flex items-center gap-2">
-            <h2 className="flex-1 text-lg mb-2">Debug Info</h2>
-          </div>
-          <pre>{JSON.stringify(omit(['map'], gameState), null, 2)}</pre>
-        </div>
-      )}
+      <Debug />
     </div>
   );
 }
