@@ -21,28 +21,20 @@ export type IconProps = IconBaseProps & {
 
 // Map icons using our name to react-icons to make it easier to swap out and remember the names
 export function Icon({ className, type, ...props }: IconProps) {
+  const cn = (...args: string[]) =>
+    classNames(className, 'bg-transparent', ...args);
+
   switch (type) {
     case 'heart':
-      return (
-        <FaRegHeart
-          className={classNames(className, 'fill-red-500')}
-          {...props}
-        />
-      );
+      return <FaRegHeart className={cn('fill-red-500')} {...props} />;
     case 'monster':
       return (
-        <FaSpaghettiMonsterFlying
-          className={classNames(className, 'fill-green-500')}
-          {...props}
-        />
+        <FaSpaghettiMonsterFlying className={cn('fill-green-500')} {...props} />
       );
     case 'web':
       return (
         <GiSpiderWeb
-          className={classNames(
-            className,
-            'fill-stone-400 dark:fill-stone-500',
-          )}
+          className={cn('fill-stone-400 dark:fill-stone-500')}
           {...props}
         />
       );
@@ -51,30 +43,17 @@ export function Icon({ className, type, ...props }: IconProps) {
     case 'warning':
       return <LuMessageSquareWarning className={className} {...props} />;
     case 'player':
-      return (
-        <LuSword
-          className={classNames(className, 'text-blue-500')}
-          {...props}
-        />
-      );
+      return <LuSword className={cn('text-blue-500')} {...props} />;
     case 'coin':
       return (
-        <PiCoinLight
-          className={classNames(
-            className,
-            'fill-yellow-600 dark:fill-yellow-500',
-          )}
-        />
+        <PiCoinLight className={cn('fill-yellow-600 dark:fill-yellow-500')} />
       );
     case 'stairs':
       return <PiStairs className={className} {...props} />;
     case 'treasure':
       return (
         <PiTreasureChestThin
-          className={classNames(
-            className,
-            'fill-yellow-600 dark:text-yellow-500',
-          )}
+          className={cn('fill-yellow-600 dark:fill-yellow-500')}
           {...props}
         />
       );

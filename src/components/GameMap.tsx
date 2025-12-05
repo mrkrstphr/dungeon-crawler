@@ -70,8 +70,10 @@ export function GameMap({ className, map }: { className?: string; map: Map }) {
     }
   };
 
+  const classes = classNames('flex flex-col gap-px', className);
+
   return (
-    <div className={className}>
+    <div className={classes}>
       {map.map((row, y) => (
         <div key={y} className="flex items-center gap-px">
           {row.map((cell, x) => (
