@@ -1,4 +1,4 @@
-import { useReducer, type ReactNode } from 'react';
+import { useEffect, useReducer, type ReactNode } from 'react';
 import { DungeonContext } from './DungeonContext';
 import { reducer } from './reducer';
 import { createNewGame } from './state';
@@ -16,6 +16,10 @@ export const DungeonProvider: React.FC<DungeonProviderProps> = ({
     ? JSON.parse(storedState)
     : createNewGame();
   const [state, dispatch] = useReducer(reducer, initialState);
+
+  useEffect(() => {
+    localStorage.setItem('currentGame', JSON.stringify(state));
+  }, [state]);
 
   return (
     <DungeonContext.Provider value={{ state, dispatch }}>

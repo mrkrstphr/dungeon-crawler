@@ -1,43 +1,23 @@
 import { head, omit } from 'ramda';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { BattleMode } from './components/BattleMode';
 import { GameMap } from './components/GameMap';
 import { Hud } from './components/Hud';
 import { Icon } from './components/Icon';
 import { Messages } from './components/Messages';
 import { RollableDie } from './components/RollingDie';
-import { useBattleResult } from './hooks/useBattleResult';
-import { useEndBattle } from './hooks/useEndBattle';
 import { useGameState } from './hooks/useGameState';
-import { useNewGame } from './hooks/useNewGame';
-import { useRollDie } from './hooks/useRollDie';
-import { useStartMove } from './hooks/useStartMove';
-import { useUpdateMove } from './hooks/useUpdateMove';
-import { computeAllowedMoves } from './lib/computeAllowedMoves';
+import { useMoveAdvancer } from './hooks/useMoveAdvancer';
+import { useNewGame } from './hooks/useNewGameAction';
+import { useRollDie } from './hooks/useRollDieAction';
 
 function App() {
   const [messagesOpen, setMessagesOpen] = useState(false);
   const gameState = useGameState();
-  const battleResult = useBattleResult();
-  const endBattle = useEndBattle();
   const newGame = useNewGame();
   const rollDie = useRollDie();
-  const startMove = useStartMove();
-  const updateMove = useUpdateMove();
 
-  useEffect(() => {
-    let movementInterval: number | null = null;
-
-    if (gameState.mode === 'moving') {
-      movementInterval = setInterval(() => {
-        updateMove();
-      }, 600);
-    }
-
-    return () => {
-      if (movementInterval) clearTimeout(movementInterval);
-    };
-  }, [gameState.mode, updateMove]);
+  useMoveAdvancer();
 
   const url = new URL(window.location.href);
   const debugMode = url.searchParams.get('debug') !== null;
@@ -68,39 +48,14 @@ function App() {
       />
       <div className="items-center flex flex-col gap-px mb-8">
         {gameState.mode === 'battle' || gameState.mode === 'battleResult' ? (
-          <BattleMode
-            result={gameState.mode === 'battleResult' ? gameState.roll! : null}
-            onBattleResult={(roll) => battleResult(roll)}
-            onContinue={() => endBattle()}
-          />
+          <BattleMode />
         ) : gameState.mode === 'treasure' ? (
           <div className="w-80 md:w-96 h-100 md:h-120 border">
             TREASURE MODE
           </div>
         ) : (
           <>
-            <GameMap
-              className="mb-4"
-              map={gameState.map}
-              allowedMoves={
-                gameState.mode === 'selectMove' && gameState.roll
-                  ? computeAllowedMoves(gameState.map, gameState.roll)
-                  : undefined
-              }
-              onSelect={
-                gameState.mode === 'selectMove' && gameState.roll
-                  ? (x, y) => {
-                      const allowed = computeAllowedMoves(
-                        gameState.map,
-                        gameState.roll!,
-                      );
-                      if (allowed.has(`${x},${y}`)) {
-                        startMove(x, y);
-                      }
-                    }
-                  : undefined
-              }
-            />
+            <GameMap className="mb-4" map={gameState.map} />
             <div className="mb-4 text-sm text-stone-500 dark:text-stone-400 flex items-center gap-2 justify-center">
               <span>{head(gameState.messages)}</span>
               {gameState.messages.length > 1 && (

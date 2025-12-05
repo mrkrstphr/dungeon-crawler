@@ -1,7 +1,7 @@
 import { useDungeonContext } from '../DungeonContext';
 
-export function useUpdateMove() {
+export function useEndBattleAction() {
   const { dispatch } = useDungeonContext();
 
-  return () => dispatch({ type: 'UPDATE_MOVE' });
+  return () => dispatch({ type: 'END_BATTLE' });
 }

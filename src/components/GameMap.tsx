@@ -1,19 +1,29 @@
+import { useMode } from '../hooks/useMode';
+import { useRoll } from '../hooks/useRoll';
+import { useStartMoveAction } from '../hooks/useStartMoveAction';
+import { computeAllowedMoves } from '../lib/computeAllowedMoves';
 import type { Map } from '../types';
 import { Icon } from './Icon';
 
 const iconClasses = 'size-3 md:size-4';
 
-export function GameMap({
-  className,
-  map,
-  allowedMoves,
-  onSelect,
-}: {
-  className?: string;
-  map: Map;
-  allowedMoves?: Set<string>;
-  onSelect?: (x: number, y: number) => void;
-}) {
+export function GameMap({ className, map }: { className?: string; map: Map }) {
+  const mode = useMode();
+  const roll = useRoll();
+  const startMove = useStartMoveAction();
+
+  const allowedMoves =
+    mode === 'selectMove' && roll ? computeAllowedMoves(map, roll) : undefined;
+
+  const handleCellSelect = (x: number, y: number) => () => {
+    if (mode !== 'selectMove' || !roll) return;
+
+    const allowed = computeAllowedMoves(map, roll);
+    if (allowed.has(`${x},${y}`)) {
+      startMove(x, y);
+    }
+  };
+
   return (
     <div className={className}>
       {map.map((row, y) => (
@@ -21,7 +31,7 @@ export function GameMap({
           {row.map((cell, x) => (
             <div
               key={x}
-              onClick={onSelect ? () => onSelect(x, y) : undefined}
+              onClick={handleCellSelect(x, y)}
               className={`flex items-center justify-center size-5 md:size-6 border border-stone-300 dark:border-stone-800 rounded-sm ${
                 cell === '1'
                   ? 'bg-stone-200 dark:bg-stone-700'
