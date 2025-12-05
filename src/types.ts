@@ -17,7 +17,14 @@ export type Map = TileType[][];
 
 export type GameState = {
   floor: number;
-  mode: 'roll' | 'selectMove' | 'moving' | 'shop' | 'battle' | 'treasure';
+  mode:
+    | 'battleResult'
+    | 'roll'
+    | 'selectMove'
+    | 'moving'
+    | 'shop'
+    | 'battle'
+    | 'treasure';
   map: Map;
   health: number;
   coins: number;

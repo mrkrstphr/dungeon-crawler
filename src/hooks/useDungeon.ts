@@ -3,7 +3,7 @@ import { GRID_HEIGHT, GRID_WIDTH } from '../constants';
 import { computeAllowedMoves } from '../lib/computeAllowedMoves';
 import { generateMap } from '../lib/generateMap';
 import { findPlayer } from '../lib/map';
-import { Tiles, type GameState, type Map } from '../types';
+import { Tiles, type GameState, type Map, type TileType } from '../types';
 
 const createNewGame = (): GameState => {
   const map = generateMap(GRID_WIDTH, GRID_HEIGHT);
@@ -24,6 +24,8 @@ const createNewGame = (): GameState => {
 };
 
 type GameAction =
+  | { type: 'BATTLE_RESULT'; roll: number }
+  | { type: 'END_BATTLE' }
   | { type: 'ROLL_DIE'; value: number }
   | { type: 'START_MOVE'; x: number; y: number }
   | { type: 'UPDATE_MOVE' }
@@ -61,14 +63,6 @@ function calculateNextMove(state: GameState): Partial<GameState> {
   // TODO: store this elsewhere so we can apply potions + leveling up
   const maxHealth = 20;
 
-  if (tile === Tiles.MONSTER) {
-    // TODO: set mode to 'battle' and handle separately
-  }
-
-  if (tile === Tiles.TREASURE) {
-    // TODO: set mode to 'treasure' and handle separately
-  }
-
   if (tile === Tiles.EXIT) {
     const nextMap = generateMap(GRID_WIDTH, GRID_HEIGHT);
     const playerPos = findPlayer(nextMap);
@@ -90,8 +84,17 @@ function calculateNextMove(state: GameState): Partial<GameState> {
 
   const isMovementComplete = nextX === targetX && nextY === targetY;
 
+  const nextMode =
+    tile === Tiles.MONSTER
+      ? 'battle'
+      : tile === Tiles.TREASURE
+      ? 'treasure'
+      : isMovementComplete
+      ? 'roll'
+      : 'moving';
+
   return {
-    mode: isMovementComplete ? 'roll' : 'moving',
+    mode: nextMode,
     positions: [...state.positions, [nextX, nextY]],
     currentPosition: [nextX, nextY],
     // TODO: should coins be constant or random? map assigned?
@@ -105,16 +108,41 @@ function calculateNextMove(state: GameState): Partial<GameState> {
     floorMoves: state.floorMoves + 1,
     totalMoves: state.totalMoves + 1,
     messages: [
-      isMovementComplete ? 'Move complete. Click the die to roll.' : undefined,
-      tile === Tiles.COIN
-        ? 'You found 3 coins!'
-        : tile === Tiles.HEALTH
-        ? 'You found a health potion! +5 Health.'
-        : undefined,
+      ...getNewMessagesForTurn(tile, isMovementComplete),
       ...state.messages,
     ].filter(Boolean) as string[],
     moveTo: isMovementComplete ? undefined : state.moveTo,
   };
+}
+
+function getNewMessagesForTurn(
+  tile: TileType,
+  isMovementComplete: boolean,
+): string[] {
+  const messages: string[] = [];
+
+  switch (tile) {
+    case Tiles.COIN:
+      messages.push('You found 3 coins!');
+      break;
+    case Tiles.HEALTH:
+      messages.push('You found a health potion! +5 Health.');
+      break;
+    case Tiles.MONSTER:
+      messages.push('You encountered a monster! Prepare for battle.');
+      return messages;
+    case Tiles.TREASURE:
+      messages.push(
+        "You found a treasure chest! Open it to see what's inside.",
+      );
+      return messages;
+  }
+
+  if (isMovementComplete) {
+    messages.push('Move complete. Click the die to roll.');
+  }
+
+  return messages;
 }
 
 function canMakeMoves(map: Map, moves: number) {
@@ -123,6 +151,31 @@ function canMakeMoves(map: Map, moves: number) {
 
 function reducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
+    case 'BATTLE_RESULT':
+      return {
+        ...state,
+        mode: 'battleResult',
+        roll: action.roll,
+        messages: [
+          `Battle resolved with a roll of ${action.roll}. ${
+            action.roll % 2 === 0
+              ? 'You won without taking damage!'
+              : `You took ${action.roll} damage.`
+          }`,
+          ...state.messages,
+        ],
+      };
+    case 'END_BATTLE':
+      return {
+        ...state,
+        mode: 'roll',
+        messages: ['Click the die to roll.', ...state.messages],
+        health:
+          state.roll && state.roll % 2 !== 0
+            ? state.health - state.roll
+            : state.health,
+        roll: undefined,
+      };
     case 'ROLL_DIE':
       if (!canMakeMoves(state.map, action.value)) {
         return {
@@ -173,6 +226,17 @@ export function useDungeon() {
   const startMove = (x: number, y: number) =>
     dispatch({ type: 'START_MOVE', x, y });
   const updateMove = () => dispatch({ type: 'UPDATE_MOVE' });
+  const battleResult = (roll: number) =>
+    dispatch({ type: 'BATTLE_RESULT', roll });
+  const endBattle = () => dispatch({ type: 'END_BATTLE' });
 
-  return { gameState: state, newGame, rollDie, startMove, updateMove };
+  return {
+    gameState: state,
+    battleResult,
+    endBattle,
+    newGame,
+    rollDie,
+    startMove,
+    updateMove,
+  };
 }

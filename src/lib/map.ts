@@ -3,6 +3,9 @@ import { Tiles, type Map } from '../types';
 export const mapWidth = (map: Map) => map[0].length;
 export const mapHeight = (map: Map) => map.length;
 
+export const randomWallType = () =>
+  Math.random() < 0.5 ? Tiles.WALL_1 : Tiles.WALL_2;
+
 export const isWall = (cell: string) =>
   cell === Tiles.WALL_1 || cell === Tiles.WALL_2;
 

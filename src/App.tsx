@@ -2,11 +2,13 @@ import { head, omit } from 'ramda';
 import { useEffect, useState } from 'react';
 import { FaRegHeart, FaSpaghettiMonsterFlying } from 'react-icons/fa6';
 import { GiSpiderWeb } from 'react-icons/gi';
+import { IoMenuOutline } from 'react-icons/io5';
 import { LuMessageSquareWarning, LuSword } from 'react-icons/lu';
 import { PiCoinLight, PiStairs, PiTreasureChestThin } from 'react-icons/pi';
+import { BattleMode } from './components/BattleMode';
 import { Hud } from './components/Hud';
 import { Messages } from './components/Messages';
-import { RollingDie } from './components/RollingDie';
+import { RollableDie } from './components/RollingDie';
 import { useDungeon } from './hooks/useDungeon';
 import { computeAllowedMoves } from './lib/computeAllowedMoves';
 import type { Map } from './types';
@@ -70,8 +72,15 @@ function GameMap({
 }
 
 function App() {
-  const { gameState, newGame, rollDie, startMove, updateMove } = useDungeon();
-  const [isRolling, setIsRolling] = useState(false);
+  const {
+    gameState,
+    newGame,
+    battleResult,
+    endBattle,
+    rollDie,
+    startMove,
+    updateMove,
+  } = useDungeon();
   const [messagesOpen, setMessagesOpen] = useState(false);
 
   useEffect(() => {
@@ -101,63 +110,80 @@ function App() {
         />
       )}
 
-      <h1 className="text-2xl mb-3">Dungeon Crawler</h1>
+      <div className="flex items-center gap-6 justify-center mb-3">
+        <h1 className="text-2xl">Dungeon Crawler</h1>
+        <button type="button">
+          <IoMenuOutline className="size-6 text-orange-400" />
+        </button>
+      </div>
+
       <div className="mb-3">Floor {gameState.floor}</div>
+
       <Hud
         coins={gameState.coins}
         health={gameState.health}
         moves={gameState.floorMoves}
       />
       <div className="items-center flex flex-col gap-px mb-8">
-        <GameMap
-          className="mb-4"
-          map={gameState.map}
-          allowedMoves={
-            gameState.mode === 'selectMove' && gameState.roll
-              ? computeAllowedMoves(gameState.map, gameState.roll)
-              : undefined
-          }
-          onSelect={
-            gameState.mode === 'selectMove' && gameState.roll
-              ? (x, y) => {
-                  const allowed = computeAllowedMoves(
-                    gameState.map,
-                    gameState.roll!,
-                  );
-                  if (allowed.has(`${x},${y}`)) {
-                    startMove(x, y);
-                  }
-                }
-              : undefined
-          }
-        />
+        {gameState.mode === 'battle' || gameState.mode === 'battleResult' ? (
+          <BattleMode
+            result={gameState.mode === 'battleResult' ? gameState.roll! : null}
+            onBattleResult={(roll) => battleResult(roll)}
+            onContinue={() => endBattle()}
+          />
+        ) : gameState.mode === 'treasure' ? (
+          <div className="w-80 md:w-96 h-100 md:h-120 border">
+            TREASURE MODE
+          </div>
+        ) : (
+          <>
+            <GameMap
+              className="mb-4"
+              map={gameState.map}
+              allowedMoves={
+                gameState.mode === 'selectMove' && gameState.roll
+                  ? computeAllowedMoves(gameState.map, gameState.roll)
+                  : undefined
+              }
+              onSelect={
+                gameState.mode === 'selectMove' && gameState.roll
+                  ? (x, y) => {
+                      const allowed = computeAllowedMoves(
+                        gameState.map,
+                        gameState.roll!,
+                      );
+                      if (allowed.has(`${x},${y}`)) {
+                        startMove(x, y);
+                      }
+                    }
+                  : undefined
+              }
+            />
+            <div className="mb-4 text-sm text-stone-500 dark:text-stone-400 flex items-center gap-2 justify-center">
+              <span>{head(gameState.messages)}</span>
+              {gameState.messages.length > 1 && (
+                <>
+                  <LuMessageSquareWarning
+                    onClick={() => setMessagesOpen(true)}
+                    className="text-orange-500 cursor-pointer"
+                  />
+                </>
+              )}
+            </div>
 
-        <div className="mb-4 text-sm text-stone-500 dark:text-stone-400 flex items-center gap-2 justify-center">
-          <span>{head(gameState.messages)}</span>
-          {gameState.messages.length > 1 && (
-            <>
-              <LuMessageSquareWarning
-                onClick={() => setMessagesOpen(true)}
-                className="text-orange-500 cursor-pointer"
+            <div className="flex flex-col gap-3 items-center justify-center">
+              <RollableDie
+                enabled={gameState.mode === 'roll'}
+                value={gameState.roll ?? 1}
+                onValueChange={(roll) => {
+                  rollDie(roll);
+                }}
               />
-            </>
-          )}
-        </div>
+            </div>
+          </>
+        )}
 
         <div className="flex flex-col gap-3 items-center justify-center">
-          <RollingDie
-            enabled={gameState.mode === 'roll'}
-            isRolling={isRolling}
-            value={gameState.roll ?? 1}
-            onClick={() => {
-              if (!isRolling) setIsRolling(true);
-            }}
-            onValueChange={(roll) => {
-              rollDie(roll);
-              setIsRolling(false);
-            }}
-          />
-
           <div className="mt-8">
             <button
               className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
@@ -178,13 +204,7 @@ function App() {
           <div className="flex items-center gap-2">
             <h2 className="flex-1 text-lg mb-2">Debug Info</h2>
           </div>
-          <pre>
-            {JSON.stringify(
-              { isRolling, ...omit(['map'], gameState) },
-              null,
-              2,
-            )}
-          </pre>
+          <pre>{JSON.stringify(omit(['map'], gameState), null, 2)}</pre>
         </div>
       )}
     </div>

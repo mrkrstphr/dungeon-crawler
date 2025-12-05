@@ -1,16 +1,11 @@
 import { curry, pipe } from 'ramda';
 import { Tiles, type Map, type TileType } from '../types';
-import { findCell, isWall, mapHeight, mapWidth } from './map';
+import { findCell, isWall, mapHeight, mapWidth, randomWallType } from './map';
+import { randomInt } from './randomInt';
 
 const MAX_PLACEMENT_ATTEMPTS = 100;
 
 // Helper functions
-const randomInt = (min: number, max: number) =>
-  Math.floor(Math.random() * (max - min + 1)) + min;
-
-const randomWallType = () =>
-  Math.random() < 0.5 ? Tiles.WALL_1 : Tiles.WALL_2;
-
 const isInBounds = (
   width: number,
   height: number,
