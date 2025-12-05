@@ -37,6 +37,8 @@ export function Die({
 
 const Pip = ({ hidden = false }: { hidden?: boolean }) => (
   <div
-    className={`size-1.5 rounded-full bg-white ${hidden ? 'invisible' : ''}`}
+    className={`size-1.5 rounded-full bg-stone-800 dark:bg-stone-100 ${
+      hidden ? 'invisible' : ''
+    }`}
   ></div>
 );

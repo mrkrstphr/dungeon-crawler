@@ -39,7 +39,10 @@ export function Icon({ className, type, ...props }: IconProps) {
     case 'web':
       return (
         <GiSpiderWeb
-          className={classNames(className, 'fill-stone-500')}
+          className={classNames(
+            className,
+            'fill-stone-400 dark:fill-stone-500',
+          )}
           {...props}
         />
       );
@@ -56,14 +59,22 @@ export function Icon({ className, type, ...props }: IconProps) {
       );
     case 'coin':
       return (
-        <PiCoinLight className={classNames(className, 'fill-yellow-500')} />
+        <PiCoinLight
+          className={classNames(
+            className,
+            'fill-yellow-600 dark:fill-yellow-500',
+          )}
+        />
       );
     case 'stairs':
       return <PiStairs className={className} {...props} />;
     case 'treasure':
       return (
         <PiTreasureChestThin
-          className={classNames(className, 'text-yellow-500')}
+          className={classNames(
+            className,
+            'fill-yellow-600 dark:text-yellow-500',
+          )}
           {...props}
         />
       );
