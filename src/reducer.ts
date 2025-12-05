@@ -3,6 +3,7 @@ import type { GameAction } from './DungeonContext';
 import { computeAllowedMoves } from './lib/computeAllowedMoves';
 import { generateMap } from './lib/generateMap';
 import { findPlayer } from './lib/map';
+import { treasureRollPrize } from './lib/treasureRollPrize';
 import { Tiles, type GameState, type Map, type TileType } from './types';
 
 function canMakeMoves(map: Map, moves: number) {
@@ -123,6 +124,30 @@ function calculateNextMove(state: GameState): Partial<GameState> {
   };
 }
 
+function collectTreasure(state: GameState): GameState {
+  return {
+    ...state,
+    mode: 'roll',
+    coins: state.coins + (state.roll ? treasureRollPrize(state.roll) : 0),
+    messages: ['Click the die to roll.', ...state.messages],
+    roll: undefined,
+  };
+}
+
+function treasureResult(state: GameState, roll: number): GameState {
+  return {
+    ...state,
+    mode: 'treasureResult',
+    roll,
+    messages: [
+      `You opened the treasure chest and rolled a ${roll}, gaining ${treasureRollPrize(
+        roll,
+      )} coins!`,
+      ...state.messages,
+    ],
+  };
+}
+
 export function reducer(state: GameState, action: GameAction): GameState {
   switch (action.type) {
     case 'BATTLE_RESULT':
@@ -139,6 +164,8 @@ export function reducer(state: GameState, action: GameAction): GameState {
           ...state.messages,
         ],
       };
+    case 'COLLECT_TREASURE':
+      return collectTreasure(state);
     case 'END_BATTLE':
       return {
         ...state,
@@ -173,6 +200,8 @@ export function reducer(state: GameState, action: GameAction): GameState {
       };
     case 'START_MOVE':
       return { ...state, mode: 'moving', moveTo: [action.x, action.y] };
+    case 'TREASURE_RESULT':
+      return treasureResult(state, action.roll);
     case 'UPDATE_MOVE':
       return { ...state, ...calculateNextMove(state) };
     case 'NEW_GAME':

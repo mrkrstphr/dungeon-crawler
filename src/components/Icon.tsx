@@ -61,7 +61,12 @@ export function Icon({ className, type, ...props }: IconProps) {
     case 'stairs':
       return <PiStairs className={className} {...props} />;
     case 'treasure':
-      return <PiTreasureChestThin className={className} {...props} />;
+      return (
+        <PiTreasureChestThin
+          className={classNames(className, 'text-yellow-500')}
+          {...props}
+        />
+      );
     default:
       return null;
   }

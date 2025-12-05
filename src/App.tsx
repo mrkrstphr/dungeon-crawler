@@ -7,10 +7,14 @@ import { Hud } from './components/Hud';
 import { Icon } from './components/Icon';
 import { Messages } from './components/Messages';
 import { RollableDie } from './components/RollingDie';
+import { TreasureMode } from './components/TreasureMode';
 import { useGameState } from './hooks/useGameState';
 import { useMoveAdvancer } from './hooks/useMoveAdvancer';
 import { useNewGame } from './hooks/useNewGameAction';
 import { useRollDie } from './hooks/useRollDieAction';
+
+const battleModes = ['battle', 'battleResult'];
+const treasureModes = ['treasure', 'treasureResult'];
 
 function App() {
   const [messagesOpen, setMessagesOpen] = useState(false);
@@ -45,12 +49,10 @@ function App() {
         moves={gameState.floorMoves}
       />
       <div className="items-center flex flex-col gap-px mb-8">
-        {gameState.mode === 'battle' || gameState.mode === 'battleResult' ? (
+        {battleModes.includes(gameState.mode) ? (
           <BattleMode />
-        ) : gameState.mode === 'treasure' ? (
-          <div className="w-80 md:w-96 h-100 md:h-120 border">
-            TREASURE MODE
-          </div>
+        ) : treasureModes.includes(gameState.mode) ? (
+          <TreasureMode />
         ) : (
           <>
             <GameMap className="mb-4" map={gameState.map} />

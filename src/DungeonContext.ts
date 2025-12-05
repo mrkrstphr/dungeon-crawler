@@ -3,10 +3,12 @@ import type { GameState } from './types';
 
 export type GameAction =
   | { type: 'BATTLE_RESULT'; roll: number }
+  | { type: 'COLLECT_TREASURE' }
   | { type: 'END_BATTLE' }
   | { type: 'ROLL_DIE'; value: number }
   | { type: 'START_MOVE'; x: number; y: number }
   | { type: 'UPDATE_MOVE' }
+  | { type: 'TREASURE_RESULT'; roll: number }
   | { type: 'NEW_GAME'; state: GameState };
 
 export type DungeonContextType = {

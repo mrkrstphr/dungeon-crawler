@@ -19,12 +19,14 @@ export type GameState = {
   floor: number;
   mode:
     | 'battleResult'
+    | 'claimTreasure'
     | 'roll'
     | 'selectMove'
     | 'moving'
     | 'shop'
     | 'battle'
-    | 'treasure';
+    | 'treasure'
+    | 'treasureResult';
   map: Map;
   health: number;
   coins: number;
