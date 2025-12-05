@@ -1,4 +1,4 @@
-import type { IconType } from 'react-icons';
+import type { IconBaseProps } from 'react-icons';
 import { FaRegHeart, FaSpaghettiMonsterFlying } from 'react-icons/fa6';
 import { GiSpiderWeb } from 'react-icons/gi';
 import { IoMenuOutline } from 'react-icons/io5';
@@ -6,8 +6,7 @@ import { LuMessageSquareWarning, LuSword } from 'react-icons/lu';
 import { PiCoinLight, PiStairs, PiTreasureChestThin } from 'react-icons/pi';
 import { classNames } from '../lib/classNames';
 
-export type IconProps = IconType & {
-  className?: string;
+export type IconProps = IconBaseProps & {
   type:
     | 'coin'
     | 'heart'
