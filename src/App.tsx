@@ -1,17 +1,15 @@
 import { head, omit } from 'ramda';
 import { useEffect, useState } from 'react';
-import { FaRegHeart, FaSpaghettiMonsterFlying } from 'react-icons/fa6';
-import { GiSpiderWeb } from 'react-icons/gi';
-import { IoMenuOutline } from 'react-icons/io5';
-import { LuMessageSquareWarning, LuSword } from 'react-icons/lu';
-import { PiCoinLight, PiStairs, PiTreasureChestThin } from 'react-icons/pi';
 import { BattleMode } from './components/BattleMode';
 import { Hud } from './components/Hud';
+import { Icon } from './components/Icon';
 import { Messages } from './components/Messages';
 import { RollableDie } from './components/RollingDie';
 import { useDungeon } from './hooks/useDungeon';
 import { computeAllowedMoves } from './lib/computeAllowedMoves';
 import type { Map } from './types';
+
+const iconClasses = 'size-3 md:size-4';
 
 function GameMap({
   className,
@@ -42,27 +40,13 @@ function GameMap({
                   : 'bg-transparent'
               }`}
             >
-              {cell === 'X' && (
-                <PiStairs className="size-3 md:size-4 fill-black dark:fill-white" />
-              )}
-              {cell === 'P' && (
-                <LuSword className="size-3 md:size-4 fill-black dark:fill-white" />
-              )}
-              {cell === 'M' && (
-                <FaSpaghettiMonsterFlying className="size-3 md:size-4 fill-black dark:fill-white" />
-              )}
-              {cell === 'H' && (
-                <FaRegHeart className="size-3 md:size-4 fill-black dark:fill-white" />
-              )}
-              {cell === 'C' && (
-                <PiCoinLight className="size-3 md:size-4 fill-black dark:fill-white" />
-              )}
-              {cell === 'T' && (
-                <PiTreasureChestThin className="size-3 md:size-4 fill-black dark:fill-white" />
-              )}
-              {cell === 'W' && (
-                <GiSpiderWeb className="size-3 md:size-4 fill-black dark:fill-white" />
-              )}
+              {cell === 'X' && <Icon type="stairs" className={iconClasses} />}
+              {cell === 'P' && <Icon type="player" className={iconClasses} />}
+              {cell === 'M' && <Icon type="monster" className={iconClasses} />}
+              {cell === 'H' && <Icon type="heart" className={iconClasses} />}
+              {cell === 'C' && <Icon type="coin" className={iconClasses} />}
+              {cell === 'T' && <Icon type="treasure" className={iconClasses} />}
+              {cell === 'W' && <Icon type="web" className={iconClasses} />}
             </div>
           ))}
         </div>
@@ -113,7 +97,7 @@ function App() {
       <div className="flex items-center gap-6 justify-center mb-3">
         <h1 className="text-2xl">Dungeon Crawler</h1>
         <button type="button">
-          <IoMenuOutline className="size-6 text-orange-400" />
+          <Icon type="menu" className="size-6 text-orange-400" />
         </button>
       </div>
 
@@ -163,7 +147,8 @@ function App() {
               <span>{head(gameState.messages)}</span>
               {gameState.messages.length > 1 && (
                 <>
-                  <LuMessageSquareWarning
+                  <Icon
+                    type="warning"
                     onClick={() => setMessagesOpen(true)}
                     className="text-orange-500 cursor-pointer"
                   />

@@ -4,6 +4,7 @@ import { GiSpiderWeb } from 'react-icons/gi';
 import { IoMenuOutline } from 'react-icons/io5';
 import { LuMessageSquareWarning, LuSword } from 'react-icons/lu';
 import { PiCoinLight, PiStairs, PiTreasureChestThin } from 'react-icons/pi';
+import { classNames } from '../lib/classNames';
 
 export type IconProps = IconType & {
   className?: string;
@@ -20,26 +21,48 @@ export type IconProps = IconType & {
 };
 
 // Map icons using our name to react-icons to make it easier to swap out and remember the names
-export function Icon({ type, ...props }: IconProps) {
+export function Icon({ className, type, ...props }: IconProps) {
   switch (type) {
     case 'heart':
-      return <FaRegHeart {...props} />;
+      return (
+        <FaRegHeart
+          className={classNames(className, 'fill-red-500')}
+          {...props}
+        />
+      );
     case 'monster':
-      return <FaSpaghettiMonsterFlying {...props} />;
+      return (
+        <FaSpaghettiMonsterFlying
+          className={classNames(className, 'fill-green-500')}
+          {...props}
+        />
+      );
     case 'web':
-      return <GiSpiderWeb {...props} />;
+      return (
+        <GiSpiderWeb
+          className={classNames(className, 'fill-stone-500')}
+          {...props}
+        />
+      );
     case 'menu':
-      return <IoMenuOutline {...props} />;
+      return <IoMenuOutline className={className} {...props} />;
     case 'warning':
-      return <LuMessageSquareWarning {...props} />;
+      return <LuMessageSquareWarning className={className} {...props} />;
     case 'player':
-      return <LuSword {...props} />;
+      return (
+        <LuSword
+          className={classNames(className, 'text-blue-500')}
+          {...props}
+        />
+      );
     case 'coin':
-      return <PiCoinLight {...props} />;
+      return (
+        <PiCoinLight className={classNames(className, 'fill-yellow-500')} />
+      );
     case 'stairs':
-      return <PiStairs {...props} />;
+      return <PiStairs className={className} {...props} />;
     case 'treasure':
-      return <PiTreasureChestThin {...props} />;
+      return <PiTreasureChestThin className={className} {...props} />;
     default:
       return null;
   }
