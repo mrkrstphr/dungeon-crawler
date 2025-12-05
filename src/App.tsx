@@ -6,20 +6,24 @@ import { Hud } from './components/Hud';
 import { Icon } from './components/Icon';
 import { Messages } from './components/Messages';
 import { RollableDie } from './components/RollingDie';
-import { useDungeon } from './hooks/useDungeon';
+import { useBattleResult } from './hooks/useBattleResult';
+import { useEndBattle } from './hooks/useEndBattle';
+import { useGameState } from './hooks/useGameState';
+import { useNewGame } from './hooks/useNewGame';
+import { useRollDie } from './hooks/useRollDie';
+import { useStartMove } from './hooks/useStartMove';
+import { useUpdateMove } from './hooks/useUpdateMove';
 import { computeAllowedMoves } from './lib/computeAllowedMoves';
 
 function App() {
-  const {
-    gameState,
-    newGame,
-    battleResult,
-    endBattle,
-    rollDie,
-    startMove,
-    updateMove,
-  } = useDungeon();
   const [messagesOpen, setMessagesOpen] = useState(false);
+  const gameState = useGameState();
+  const battleResult = useBattleResult();
+  const endBattle = useEndBattle();
+  const newGame = useNewGame();
+  const rollDie = useRollDie();
+  const startMove = useStartMove();
+  const updateMove = useUpdateMove();
 
   useEffect(() => {
     let movementInterval: number | null = null;

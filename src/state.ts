@@ -1,0 +1,22 @@
+import { GRID_HEIGHT, GRID_WIDTH } from './constants';
+import { generateMap } from './lib/generateMap';
+import { findPlayer } from './lib/map';
+import type { GameState } from './types';
+
+export const createNewGame = (): GameState => {
+  const map = generateMap(GRID_WIDTH, GRID_HEIGHT);
+  const playerPosition = findPlayer(map);
+
+  return {
+    floor: 1,
+    mode: 'roll',
+    map,
+    health: 20,
+    coins: 0,
+    currentPosition: playerPosition,
+    positions: [playerPosition],
+    floorMoves: 0,
+    totalMoves: 0,
+    messages: ['Welcome to the Dungeon! Click the die to roll.'],
+  };
+};
