@@ -8,12 +8,18 @@ interface DungeonProviderProps {
   children: ReactNode;
 }
 
+const upgradeState = (state: GameState): GameState => {
+  // TODO: in the future, when we made breaking changes to the state, we can upgrade it here.
+  // if (state.version !== package.version) run it through some mutators to update it
+  return state;
+};
+
 export const DungeonProvider: React.FC<DungeonProviderProps> = ({
   children,
 }) => {
   const storedState = localStorage.getItem('currentGame');
   const initialState: GameState = storedState
-    ? JSON.parse(storedState)
+    ? upgradeState(JSON.parse(storedState))
     : createNewGame();
   const [state, dispatch] = useReducer(reducer, initialState);
 

@@ -37,4 +37,5 @@ export type GameState = {
   floorMoves: number;
   totalMoves: number;
   messages: string[];
+  version: string;
 };

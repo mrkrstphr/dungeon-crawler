@@ -1,3 +1,4 @@
+import { version } from '../package.json';
 import { GRID_HEIGHT, GRID_WIDTH } from './constants';
 import { generateMap } from './lib/generateMap';
 import { findPlayer } from './lib/map';
@@ -8,6 +9,7 @@ export const createNewGame = (): GameState => {
   const playerPosition = findPlayer(map);
 
   return {
+    version,
     floor: 1,
     mode: 'roll',
     map,
