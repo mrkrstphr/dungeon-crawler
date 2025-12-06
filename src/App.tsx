@@ -34,8 +34,8 @@ function App() {
   useMoveAdvancer();
 
   return (
-    <div className="p-3 text-center">
-      <div className="flex items-center gap-6 justify-center mb-4 w-83 md:w-100 mx-auto">
+    <div className="text-center w-84 md:w-100 max-w-84 md:max-w-100 mx-auto">
+      <div className="flex items-center gap-6 justify-center my-4 w-full">
         <Button type="button" size="sm" onClick={toggleMessagesOpen}>
           <Icon type="messages" className="size-6" />
         </Button>
@@ -52,6 +52,7 @@ function App() {
         health={gameState.health}
         moves={gameState.floorMoves}
       />
+
       <div className="items-center flex flex-col gap-px mb-8">
         {menuOpen ? (
           <Menu onClose={toggleMenuOpen} />
