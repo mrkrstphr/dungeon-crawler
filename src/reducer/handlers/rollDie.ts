@@ -1,6 +1,5 @@
-import type { GameAction } from '../../DungeonContext';
 import { computeAllowedMoves } from '../../lib/computeAllowedMoves';
-import type { GameState } from '../../types';
+import type { GameAction, GameState } from '../../types';
 
 type RollDieAction = Extract<GameAction, { type: 'ROLL_DIE' }>;
 

@@ -1,5 +1,4 @@
-import type { GameAction } from '../../DungeonContext';
-import type { GameState } from '../../types';
+import type { GameAction, GameState } from '../../types';
 
 type NewGameHandler = Extract<GameAction, { type: 'NEW_GAME' }>;
 

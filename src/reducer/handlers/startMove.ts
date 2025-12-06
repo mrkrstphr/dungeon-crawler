@@ -1,5 +1,4 @@
-import type { GameAction } from '../../DungeonContext';
-import type { GameState } from '../../types';
+import type { GameAction, GameState } from '../../types';
 
 type StartMoveAction = Extract<GameAction, { type: 'START_MOVE' }>;
 

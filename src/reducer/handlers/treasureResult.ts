@@ -1,6 +1,5 @@
-import type { GameAction } from '../../DungeonContext';
 import { treasureRollPrize } from '../../lib/treasureRollPrize';
-import type { GameState } from '../../types';
+import type { GameAction, GameState } from '../../types';
 
 type TreasureResultAction = Extract<GameAction, { type: 'TREASURE_RESULT' }>;
 
