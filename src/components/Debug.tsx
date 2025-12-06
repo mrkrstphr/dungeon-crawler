@@ -14,7 +14,13 @@ export function Debug() {
       <div className="flex items-center gap-2">
         <h2 className="flex-1 text-lg mb-2">Debug Info</h2>
       </div>
-      <pre>{JSON.stringify(omit(['map'], gameState), null, 2)}</pre>
+      <pre>
+        {JSON.stringify(
+          omit(['map', 'messages', 'positions'], gameState),
+          null,
+          2,
+        )}
+      </pre>
     </div>
   );
 }
