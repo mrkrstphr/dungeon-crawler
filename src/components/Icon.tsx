@@ -2,12 +2,9 @@ import type { IconBaseProps } from 'react-icons';
 import { FaRegHeart, FaSpaghettiMonsterFlying } from 'react-icons/fa6';
 import { GiSpiderWeb } from 'react-icons/gi';
 import { IoListOutline } from 'react-icons/io5';
-import {
-  LuMessageSquareWarning,
-  LuShieldQuestion,
-  LuSword,
-} from 'react-icons/lu';
+import { LuShieldQuestion, LuSword } from 'react-icons/lu';
 import { PiCoinLight, PiStairs, PiTreasureChestThin } from 'react-icons/pi';
+import { TbMessageShare } from 'react-icons/tb';
 import { classNames } from '../lib/classNames';
 
 export type IconProps = IconBaseProps & {
@@ -16,6 +13,7 @@ export type IconProps = IconBaseProps & {
     | 'confirm'
     | 'heart'
     | 'menu'
+    | 'messages'
     | 'monster'
     | 'player'
     | 'stairs'
@@ -47,8 +45,8 @@ export function Icon({ className, type, ...props }: IconProps) {
       );
     case 'menu':
       return <IoListOutline className={className} {...props} />;
-    case 'warning':
-      return <LuMessageSquareWarning className={className} {...props} />;
+    case 'messages':
+      return <TbMessageShare className={className} {...props} />;
     case 'player':
       return <LuSword className={cn('text-blue-500')} {...props} />;
     case 'coin':

@@ -22,22 +22,23 @@ function App() {
   const rollDie = useRollDie();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const toggleMenuOpen = () => setMenuOpen(!menuOpen);
+  const toggleMenuOpen = () => {
+    setMenuOpen(!menuOpen);
+    if (messagesOpen) setMessagesOpen(false);
+  };
+  const toggleMessagesOpen = () => {
+    setMessagesOpen(!messagesOpen);
+    if (menuOpen) setMenuOpen(false);
+  };
 
   useMoveAdvancer();
 
   return (
     <div className="p-3 text-center">
-      {messagesOpen && (
-        <Messages
-          open
-          messages={gameState.messages}
-          onClose={() => setMessagesOpen(false)}
-        />
-      )}
-
       <div className="flex items-center gap-6 justify-center mb-4 w-83 md:w-100 mx-auto">
-        <div className="w-8">{/* spacer */}</div>
+        <Button type="button" size="sm" onClick={toggleMessagesOpen}>
+          <Icon type="messages" className="size-6" />
+        </Button>
         <h1 className="text-2xl flex-1">Dungeon Crawler</h1>
         <Button type="button" size="sm" onClick={toggleMenuOpen}>
           <Icon type="menu" className="size-6" />
@@ -54,6 +55,8 @@ function App() {
       <div className="items-center flex flex-col gap-px mb-8">
         {menuOpen ? (
           <Menu onClose={toggleMenuOpen} />
+        ) : messagesOpen ? (
+          <Messages onClose={toggleMessagesOpen} />
         ) : battleModes.includes(gameState.mode) ? (
           <BattleMode />
         ) : treasureModes.includes(gameState.mode) ? (
@@ -61,17 +64,8 @@ function App() {
         ) : (
           <>
             <GameMap className="mb-4" map={gameState.map} />
-            <div className="mb-4 text-sm text-stone-500 dark:text-stone-400 flex items-center gap-2 justify-center">
+            <div className="mb-4 text-sm text-stone-500 dark:text-stone-400">
               <span>{head(gameState.messages)}</span>
-              {gameState.messages.length > 1 && (
-                <>
-                  <Icon
-                    type="warning"
-                    onClick={() => setMessagesOpen(true)}
-                    className="text-orange-500 cursor-pointer"
-                  />
-                </>
-              )}
             </div>
 
             <div className="flex flex-col gap-3 items-center justify-center">
