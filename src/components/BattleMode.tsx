@@ -19,16 +19,16 @@ export function BattleMode() {
   return (
     <WalledFrame className="p-4">
       <h2 className="text-xl">FIGHT! FIGHT! FIGHT!</h2>
-      <p className="mt-4 md:mt-8">You encountered a monster!</p>
+      <p className="mt-3 md:mt-6">You encountered a monster!</p>
       <p>Prepare for battle!</p>
 
-      <div className="flex items-center justify-center gap-4 mt-8 md:mt-12">
+      <div className="flex items-center justify-center gap-4 mt-6 md:mt-10">
         <Icon type="player" className="text-3xl" />
         <span>vs</span>
         <Icon type="monster" className="text-3xl" />
       </div>
 
-      <div className="mt-4 md:mt-8">
+      <div className="mt-3 md:mt-6">
         {mode === 'battleResult' && rolledValue
           ? `You rolled a ${rolledValue}!`
           : `Roll the die to attack!`}
@@ -46,7 +46,7 @@ export function BattleMode() {
               }}
             />
           </div>
-          <div className="mt-4 md:mt-8">
+          <div className="mt-3 md:mt-6">
             If the number you roll is odd, you take that amount of damage. If
             it's even, you've slain the beast without taking damage.
           </div>
@@ -54,8 +54,8 @@ export function BattleMode() {
       )}
 
       {mode === 'battleResult' && rolledValue && (
-        <div className="text-center mt-4 md:mt-8">
-          <p className="mb-4 md:mb-8">
+        <div className="text-center mt-3 md:mt-6">
+          <p className="mb-3 md:mb-6">
             {rolledValue % 2 === 0
               ? "You've slain the beast without taking damage."
               : `You take ${rolledValue} damage, but the beast is vanquished.`}
