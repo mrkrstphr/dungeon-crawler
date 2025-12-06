@@ -54,7 +54,7 @@ export function computeAllowedMoves(map: Map, roll: number): Set<string> {
         // omg
         // eslint-disable-next-line @typescript-eslint/ban-ts-comment
         // @ts-ignore - TS thinks cell is string, but we know it's TileType
-        [Tiles.MONSTER, Tiles.TREASURE, Tiles.WEB, Tiles.EXIT].includes(cell)
+        [Tiles.MONSTER, Tiles.TREASURE, Tiles.EXIT].includes(cell)
       ) {
         // Stop ON the stoppable entity
         allowed.add(`${nx},${ny}`);

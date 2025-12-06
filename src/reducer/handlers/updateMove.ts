@@ -24,6 +24,11 @@ function getNewMessagesForTurn(
         "You found a treasure chest! Open it to see what's inside.",
       );
       return messages;
+    case Tiles.WEB:
+      messages.push(
+        "You got caught in a web! You're stuck here for a turn, and you dropped a coin.",
+      );
+      break;
   }
 
   if (isMovementComplete) {
@@ -86,12 +91,15 @@ function calculateNextMove(state: GameState): Partial<GameState> {
 
   const isMovementComplete = nextX === targetX && nextY === targetY;
 
+  // FIXME: this is gross
   const nextMode =
     tile === Tiles.MONSTER
       ? 'battle'
       : tile === Tiles.TREASURE
       ? 'treasure'
       : isMovementComplete
+      ? 'roll'
+      : tile === Tiles.WEB
       ? 'roll'
       : 'moving';
 
@@ -100,7 +108,12 @@ function calculateNextMove(state: GameState): Partial<GameState> {
     positions: [...state.positions, [nextX, nextY]],
     currentPosition: [nextX, nextY],
     // TODO: should coins be constant or random? map assigned?
-    coins: tile === Tiles.COIN ? state.coins + 3 : state.coins,
+    coins:
+      tile === Tiles.COIN
+        ? state.coins + 3
+        : tile === Tiles.WEB
+        ? Math.max(0, state.coins - 1)
+        : state.coins,
     // TODO: should health pickups be constant or random? map assigned?
     health:
       tile === Tiles.HEALTH
