@@ -10,10 +10,10 @@ export function WalledFrame({
   className?: string;
 }) {
   const topRow = Array.from({ length: GRID_WIDTH }).map(() => randomWallType());
-  const leftColumn = Array.from({ length: GRID_HEIGHT }).map(() =>
+  const leftColumn = Array.from({ length: GRID_HEIGHT - 2 }).map(() =>
     randomWallType(),
   );
-  const rightColumn = Array.from({ length: GRID_HEIGHT }).map(() =>
+  const rightColumn = Array.from({ length: GRID_HEIGHT - 2 }).map(() =>
     randomWallType(),
   );
   const bottomRow = Array.from({ length: GRID_WIDTH }).map(() =>

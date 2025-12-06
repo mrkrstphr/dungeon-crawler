@@ -1,26 +1,32 @@
 import { omit } from 'ramda';
+import { IoMdArrowBack } from 'react-icons/io';
 import { useGameState } from '../hooks/useGameState';
+import { Button } from './Button';
 
-export function Debug() {
+export function Debug({ onClose }: { onClose?: () => void }) {
   const gameState = useGameState();
 
-  const url = new URL(window.location.href);
-  const debugMode = url.searchParams.get('debug') !== null;
-
-  if (!debugMode) return null;
-
   return (
-    <div className="mt-6 p-3  mx-auto my-8 border border-stone-400 dark:border-stone-700 rounded bg-stone-100 dark:bg-stone-900 text-left text-sm max-w-2/3">
-      <div className="flex items-center gap-2">
-        <h2 className="flex-1 text-lg mb-2">Debug Info</h2>
+    <div className="h-103">
+      <div className="flex items-center gap-2 mb-4">
+        <div className="">
+          <Button type="button" size="sm" onClick={onClose}>
+            <IoMdArrowBack className="size-4" />
+          </Button>
+        </div>
+        <h2 className="flex-1 text-xl text-center">Debug Info</h2>
+        <div className="w-8">{/* spacer */}</div>
       </div>
-      <pre>
-        {JSON.stringify(
-          omit(['map', 'messages', 'positions'], gameState),
-          null,
-          2,
-        )}
-      </pre>
+
+      <div className="text-left h-96 overflow-auto border-t border-stone-300 dark:border-stone-700 pt-4">
+        <pre className="text-sm">
+          {JSON.stringify(
+            omit(['map', 'messages', 'positions'], gameState),
+            null,
+            2,
+          )}
+        </pre>
+      </div>
     </div>
   );
 }

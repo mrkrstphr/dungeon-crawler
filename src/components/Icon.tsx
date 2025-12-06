@@ -1,14 +1,19 @@
 import type { IconBaseProps } from 'react-icons';
 import { FaRegHeart, FaSpaghettiMonsterFlying } from 'react-icons/fa6';
 import { GiSpiderWeb } from 'react-icons/gi';
-import { IoMenuOutline } from 'react-icons/io5';
-import { LuMessageSquareWarning, LuSword } from 'react-icons/lu';
+import { IoListOutline } from 'react-icons/io5';
+import {
+  LuMessageSquareWarning,
+  LuShieldQuestion,
+  LuSword,
+} from 'react-icons/lu';
 import { PiCoinLight, PiStairs, PiTreasureChestThin } from 'react-icons/pi';
 import { classNames } from '../lib/classNames';
 
 export type IconProps = IconBaseProps & {
   type:
     | 'coin'
+    | 'confirm'
     | 'heart'
     | 'menu'
     | 'monster'
@@ -25,6 +30,8 @@ export function Icon({ className, type, ...props }: IconProps) {
     classNames(className, 'bg-transparent', ...args);
 
   switch (type) {
+    case 'confirm':
+      return <LuShieldQuestion className={className} {...props} />;
     case 'heart':
       return <FaRegHeart className={cn('fill-red-500')} {...props} />;
     case 'monster':
@@ -39,7 +46,7 @@ export function Icon({ className, type, ...props }: IconProps) {
         />
       );
     case 'menu':
-      return <IoMenuOutline className={className} {...props} />;
+      return <IoListOutline className={className} {...props} />;
     case 'warning':
       return <LuMessageSquareWarning className={className} {...props} />;
     case 'player':
