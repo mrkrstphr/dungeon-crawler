@@ -1,14 +1,7 @@
-import { GRID_HEIGHT, GRID_WIDTH } from './constants';
-import type { GameAction } from './DungeonContext';
-import { computeAllowedMoves } from './lib/computeAllowedMoves';
-import { generateMap } from './lib/generateMap';
-import { findPlayer } from './lib/map';
-import { treasureRollPrize } from './lib/treasureRollPrize';
-import { Tiles, type GameState, type Map, type TileType } from './types';
-
-function canMakeMoves(map: Map, moves: number) {
-  return computeAllowedMoves(map, moves).size > 0;
-}
+import { GRID_HEIGHT, GRID_WIDTH } from '../../constants';
+import { generateMap } from '../../lib/generateMap';
+import { findPlayer } from '../../lib/map';
+import { Tiles, type GameState, type TileType } from '../../types';
 
 function getNewMessagesForTurn(
   tile: TileType,
@@ -124,91 +117,9 @@ function calculateNextMove(state: GameState): Partial<GameState> {
   };
 }
 
-function collectTreasure(state: GameState): GameState {
+export function updateMoveHandler(state: GameState): GameState {
   return {
     ...state,
-    mode: 'roll',
-    coins: state.coins + (state.roll ? treasureRollPrize(state.roll) : 0),
-    messages: ['Click the die to roll.', ...state.messages],
-    roll: undefined,
+    ...calculateNextMove(state),
   };
-}
-
-function treasureResult(state: GameState, roll: number): GameState {
-  return {
-    ...state,
-    mode: 'treasureResult',
-    roll,
-    messages: [
-      `You opened the treasure chest and rolled a ${roll}, gaining ${treasureRollPrize(
-        roll,
-      )} coins!`,
-      ...state.messages,
-    ],
-  };
-}
-
-export function reducer(state: GameState, action: GameAction): GameState {
-  switch (action.type) {
-    case 'BATTLE_RESULT':
-      return {
-        ...state,
-        mode: 'battleResult',
-        roll: action.roll,
-        messages: [
-          `Battle resolved with a roll of ${action.roll}. ${
-            action.roll % 2 === 0
-              ? 'You won without taking damage!'
-              : `You took ${action.roll} damage.`
-          }`,
-          ...state.messages,
-        ],
-      };
-    case 'COLLECT_TREASURE':
-      return collectTreasure(state);
-    case 'END_BATTLE':
-      return {
-        ...state,
-        mode: 'roll',
-        messages: ['Click the die to roll.', ...state.messages],
-        health:
-          state.roll && state.roll % 2 !== 0
-            ? state.health - state.roll
-            : state.health,
-        roll: undefined,
-      };
-    case 'ROLL_DIE':
-      if (!canMakeMoves(state.map, action.value)) {
-        return {
-          ...state,
-          mode: 'roll',
-          messages: [
-            `Oops! You rolled a ${action.value}, but there are no valid moves. Roll again.`,
-            ...state.messages,
-          ],
-        };
-      }
-
-      return {
-        ...state,
-        mode: 'selectMove',
-        roll: action.value,
-        messages: [
-          `You rolled a ${action.value}. Select your move.`,
-          ...state.messages,
-        ],
-      };
-    case 'START_MOVE':
-      return { ...state, mode: 'moving', moveTo: [action.x, action.y] };
-    case 'TREASURE_RESULT':
-      return treasureResult(state, action.roll);
-    case 'UPDATE_MOVE':
-      return { ...state, ...calculateNextMove(state) };
-    case 'NEW_GAME':
-      return action.state;
-  }
-
-  console.warn('Unhandled action in dungeon reducer:', action);
-
-  return state;
 }
