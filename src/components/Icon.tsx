@@ -18,7 +18,6 @@ export type IconProps = IconBaseProps & {
     | 'player'
     | 'stairs'
     | 'treasure'
-    | 'warning'
     | 'web';
 };
 

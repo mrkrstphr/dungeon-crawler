@@ -5,7 +5,7 @@ import { useRoll } from '../hooks/useRoll';
 import { useTreasureResultAction } from '../hooks/useTreasureResultAction';
 import { treasureRollPrize } from '../lib/treasureRollPrize';
 import { Icon } from './Icon';
-import { RollableDie } from './RollingDie';
+import { RollableDie } from './RollableDie';
 import { WalledFrame } from './WalledFrame';
 
 export function TreasureMode() {
@@ -18,7 +18,7 @@ export function TreasureMode() {
   const treasureResult = useTreasureResultAction();
 
   return (
-    <WalledFrame className="p-4">
+    <WalledFrame className="p-4 text-center">
       <h2 className="text-xl">You Found a Treasure Box!</h2>
       <p className="mt-4 md:mt-8">A world of opportunities await you...</p>
       <div className="mt-4 md:mt-8 flex justify-center">

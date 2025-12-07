@@ -4,7 +4,7 @@ import { useEndBattleAction } from '../hooks/useEndBattleAction';
 import { useMode } from '../hooks/useMode';
 import { useRoll } from '../hooks/useRoll';
 import { Icon } from './Icon';
-import { RollableDie } from './RollingDie';
+import { RollableDie } from './RollableDie';
 import { WalledFrame } from './WalledFrame';
 
 export function BattleMode() {

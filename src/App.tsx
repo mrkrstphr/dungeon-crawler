@@ -7,7 +7,7 @@ import { Hud } from './components/Hud';
 import { Icon } from './components/Icon';
 import { Menu } from './components/Menu';
 import { Messages } from './components/Messages';
-import { RollableDie } from './components/RollingDie';
+import { RollableDie } from './components/RollableDie';
 import { TreasureMode } from './components/TreasureMode';
 import { useGameState } from './hooks/useGameState';
 import { useMoveAdvancer } from './hooks/useMoveAdvancer';

@@ -14,22 +14,24 @@ export function Die({
     .filter(Boolean)
     .join(' ');
 
+  const displayValue = Math.max(1, Math.min(6, value));
+
   return (
     <div className={classes} onClick={onClick}>
       <div className="flex items-center justify-center gap-1.5">
-        <Pip hidden={[1, 2, 3].includes(value)} />
+        <Pip hidden={[1, 2, 3].includes(displayValue)} />
         <Pip hidden />
-        <Pip hidden={value === 1} />
+        <Pip hidden={displayValue === 1} />
       </div>
       <div className="flex items-center justify-center gap-1.5">
-        <Pip hidden={value !== 6} />
-        <Pip hidden={[2, 4, 6].includes(value)} />
-        <Pip hidden={value !== 6} />
+        <Pip hidden={displayValue !== 6} />
+        <Pip hidden={[2, 4, 6].includes(displayValue)} />
+        <Pip hidden={displayValue !== 6} />
       </div>
       <div className="flex items-center justify-center gap-1.5">
-        <Pip hidden={value === 1} />
+        <Pip hidden={displayValue === 1} />
         <Pip hidden />
-        <Pip hidden={[1, 2, 3].includes(value)} />
+        <Pip hidden={[1, 2, 3].includes(displayValue)} />
       </div>
     </div>
   );
