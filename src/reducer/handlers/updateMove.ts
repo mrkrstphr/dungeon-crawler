@@ -75,7 +75,7 @@ function calculateNextMove(state: GameState): Partial<GameState> {
     const playerPos = findPlayer(nextMap);
 
     return {
-      mode: 'roll',
+      mode: 'floorComplete',
       moveTo: undefined,
       floorMoves: 0,
       map: nextMap,

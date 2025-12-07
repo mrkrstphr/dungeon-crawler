@@ -1,7 +1,7 @@
-import type { GameAction } from '../DungeonContext';
-import { type GameState } from '../types';
+import type { GameAction, GameState } from '../types';
 import { battleResultHandler } from './handlers/battleResult';
 import { collectTreasureHandler } from './handlers/collectTreasure';
+import { descendHandler } from './handlers/descend';
 import { endBattleHandler } from './handlers/endBattle';
 import { newGameHandler } from './handlers/newGame';
 import { rollDieHandler } from './handlers/rollDie';
@@ -16,6 +16,7 @@ const actionTypeHandlerMap: Partial<
 > = {
   BATTLE_RESULT: battleResultHandler as GenericHandler,
   COLLECT_TREASURE: collectTreasureHandler as GenericHandler,
+  DESCEND: descendHandler as GenericHandler,
   END_BATTLE: endBattleHandler as GenericHandler,
   NEW_GAME: newGameHandler as GenericHandler,
   ROLL_DIE: rollDieHandler as GenericHandler,

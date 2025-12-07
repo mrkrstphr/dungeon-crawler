@@ -1,5 +1,5 @@
 import type { IconBaseProps } from 'react-icons';
-import { FaRegHeart, FaSpaghettiMonsterFlying } from 'react-icons/fa6';
+import { FaAward, FaRegHeart, FaSpaghettiMonsterFlying } from 'react-icons/fa6';
 import { GiSpiderWeb } from 'react-icons/gi';
 import { IoListOutline } from 'react-icons/io5';
 import { LuShieldQuestion, LuSword } from 'react-icons/lu';
@@ -9,6 +9,7 @@ import { classNames } from '../lib/classNames';
 
 export type IconProps = IconBaseProps & {
   type:
+    | 'award'
     | 'coin'
     | 'confirm'
     | 'heart'
@@ -27,6 +28,8 @@ export function Icon({ className, type, ...props }: IconProps) {
     classNames(className, 'bg-transparent', ...args);
 
   switch (type) {
+    case 'award':
+      return <FaAward className={cn('text-yellow-500')} {...props} />;
     case 'confirm':
       return <LuShieldQuestion className={className} {...props} />;
     case 'heart':

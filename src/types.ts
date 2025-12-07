@@ -18,6 +18,7 @@ export type Map = TileType[][];
 export type GameAction =
   | { type: 'BATTLE_RESULT'; roll: number }
   | { type: 'COLLECT_TREASURE' }
+  | { type: 'DESCEND' }
   | { type: 'END_BATTLE' }
   | { type: 'ROLL_DIE'; value: number }
   | { type: 'START_MOVE'; x: number; y: number }
@@ -30,6 +31,7 @@ export type GameState = {
   mode:
     | 'battleResult'
     | 'claimTreasure'
+    | 'floorComplete'
     | 'roll'
     | 'selectMove'
     | 'moving'
