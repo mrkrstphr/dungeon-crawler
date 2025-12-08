@@ -1,6 +1,10 @@
 import { GRID_HEIGHT, GRID_WIDTH } from '../../constants';
 import { generateMap } from '../../lib/generateMap';
-import { findPlayer } from '../../lib/map';
+import {
+  calculateFloorStats,
+  calculateGameStats,
+  findPlayer,
+} from '../../lib/map';
 import { Tiles, type GameState, type TileType } from '../../types';
 
 function getNewMessagesForTurn(
@@ -71,6 +75,7 @@ function calculateNextMove(state: GameState): Partial<GameState> {
   const maxHealth = 20;
 
   if (tile === Tiles.EXIT) {
+    // TODO: extract this to its own action/handler fired by Floor Complete screen
     const nextMap = generateMap(GRID_WIDTH, GRID_HEIGHT);
     const playerPos = findPlayer(nextMap);
 
@@ -86,6 +91,8 @@ function calculateNextMove(state: GameState): Partial<GameState> {
         'You found the exit; descending to the next floor. Click the die to roll.',
         ...state.messages,
       ],
+      floorStats: calculateFloorStats(nextMap),
+      gameStats: calculateGameStats(state.gameStats, state.floorStats),
     };
   }
 
@@ -127,6 +134,13 @@ function calculateNextMove(state: GameState): Partial<GameState> {
       ...state.messages,
     ].filter(Boolean) as string[],
     moveTo: isMovementComplete ? undefined : state.moveTo,
+    floorStats: {
+      ...state.floorStats,
+      coinsCollected:
+        tile === Tiles.COIN
+          ? state.floorStats.coinsCollected + 1
+          : state.floorStats.coinsCollected,
+    },
   };
 }
 

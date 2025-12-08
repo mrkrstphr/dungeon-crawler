@@ -1,4 +1,4 @@
-import { Tiles, type Map } from '../types';
+import { Tiles, type FloorStats, type GameStats, type Map } from '../types';
 
 export const mapWidth = (map: Map) => map[0].length;
 export const mapHeight = (map: Map) => map.length;
@@ -18,8 +18,53 @@ export const findCell = (map: Map, target: string): [number, number] | null => {
   return null;
 };
 
+export const countCells = (map: Map, target: string): number => {
+  return map.reduce(
+    (count, row) => count + row.filter((cell) => cell === target).length,
+    0,
+  );
+};
+
 export const findPlayer = (map: Map): [number, number] => {
   const position = findCell(map, Tiles.PLAYER);
   if (!position) throw new Error('Player not found on the map');
   return position;
 };
+
+/**
+ * Processes a map object and uses it to set up floor stat totals.
+ * Should be called at the beginning of each floor.
+ */
+export const calculateFloorStats = (map: Map) => ({
+  monsters: countCells(map, 'M'),
+  monstersDefeated: 0,
+  coins: countCells(map, 'C'),
+  coinsCollected: 0,
+  treasures: countCells(map, 'T'),
+  treasuresOpened: 0,
+  hitsTaken: 0,
+});
+
+/**
+ * Take our floorStats and use the information to update game stats.
+ * This should be called upon floor completion.
+ */
+export const calculateGameStats = (
+  gameStats: GameStats,
+  floorStats: FloorStats,
+) => ({
+  lifetimeCoins: gameStats.lifetimeCoins + floorStats.coinsCollected,
+  lifetimeMonstersDefeated:
+    gameStats.lifetimeMonstersDefeated + floorStats.monstersDefeated,
+  lifetimeHitsTaken: gameStats.lifetimeHitsTaken + floorStats.hitsTaken,
+  levels100percent:
+    floorStats.coinsCollected === floorStats.coins &&
+    floorStats.monstersDefeated === floorStats.monsters &&
+    floorStats.treasuresOpened === floorStats.treasures
+      ? gameStats.levels100percent + 1
+      : gameStats.levels100percent,
+  levelsNoDamage:
+    floorStats.hitsTaken === 0 && floorStats.monstersDefeated > 0
+      ? gameStats.levelsNoDamage + 1
+      : gameStats.levelsNoDamage,
+});

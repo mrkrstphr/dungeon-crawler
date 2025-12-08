@@ -8,5 +8,9 @@ export function collectTreasureHandler(state: GameState): GameState {
     coins: state.coins + (state.roll ? treasureRollPrize(state.roll) : 0),
     messages: ['Click the die to roll.', ...state.messages],
     roll: undefined,
+    floorStats: {
+      ...state.floorStats,
+      treasuresOpened: state.floorStats.treasuresOpened + 1,
+    },
   };
 }

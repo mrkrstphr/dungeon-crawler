@@ -1,7 +1,7 @@
 import { version } from '../package.json';
 import { GRID_HEIGHT, GRID_WIDTH } from './constants';
 import { generateMap } from './lib/generateMap';
-import { findPlayer } from './lib/map';
+import { calculateFloorStats, findPlayer } from './lib/map';
 import type { GameState } from './types';
 
 export const createNewGame = (): GameState => {
@@ -20,5 +20,14 @@ export const createNewGame = (): GameState => {
     floorMoves: 0,
     totalMoves: 0,
     messages: ['Welcome to the Dungeon! Click the die to roll.'],
+    floorStats: calculateFloorStats(map),
+    badgesEarned: [],
+    gameStats: {
+      lifetimeCoins: 0,
+      lifetimeMonstersDefeated: 0,
+      lifetimeHitsTaken: 0,
+      levels100percent: 0,
+      levelsNoDamage: 0,
+    },
   };
 };

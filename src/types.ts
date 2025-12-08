@@ -26,6 +26,24 @@ export type GameAction =
   | { type: 'TREASURE_RESULT'; roll: number }
   | { type: 'NEW_GAME' };
 
+export type FloorStats = {
+  monsters: number;
+  monstersDefeated: number;
+  coins: number;
+  coinsCollected: number;
+  treasures: number;
+  treasuresOpened: number;
+  hitsTaken: number;
+};
+
+export type GameStats = {
+  lifetimeCoins: number;
+  lifetimeMonstersDefeated: number;
+  lifetimeHitsTaken: number;
+  levels100percent: number;
+  levelsNoDamage: number;
+};
+
 export type GameState = {
   floor: number;
   mode:
@@ -50,14 +68,7 @@ export type GameState = {
   totalMoves: number;
   messages: string[];
   version: string;
-  // levelStats: {
-  //   monsters: number;
-  //   monstersDefeated: number;
-  //   coins: number;
-  //   coinsCollected: number;
-  //   treasures: number;
-  //   treasuresOpened: number;
-  //   hitsTaken: number;
-  // };
-  // badgesEarned: string[];
+  floorStats: FloorStats;
+  gameStats: GameStats;
+  badgesEarned: string[];
 };

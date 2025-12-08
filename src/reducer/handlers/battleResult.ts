@@ -18,5 +18,13 @@ export function battleResultHandler(
       }`,
       ...state.messages,
     ],
+    floorStats: {
+      ...state.floorStats,
+      monstersDefeated: state.floorStats.monstersDefeated + 1,
+      hitsTaken:
+        roll % 2 === 0
+          ? state.floorStats.hitsTaken
+          : state.floorStats.hitsTaken + roll,
+    },
   };
 }
