@@ -51,7 +51,7 @@ function App() {
       <Hud
         coins={gameState.coins}
         health={gameState.health}
-        moves={gameState.floorMoves}
+        moves={gameState.floorStats.numberOfMoves}
       />
 
       <div className="items-center flex flex-col gap-px mb-8">

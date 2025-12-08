@@ -17,8 +17,6 @@ export const createNewGame = (): GameState => {
     coins: 0,
     currentPosition: playerPosition,
     positions: [playerPosition],
-    floorMoves: 0,
-    totalMoves: 0,
     messages: ['Welcome to the Dungeon! Click the die to roll.'],
     floorStats: calculateFloorStats(map),
     badgesEarned: [],
@@ -28,6 +26,8 @@ export const createNewGame = (): GameState => {
       lifetimeHitsTaken: 0,
       levels100percent: 0,
       levelsNoDamage: 0,
+      numberOfRolls: 0,
+      numberOfMoves: 0,
     },
   };
 };

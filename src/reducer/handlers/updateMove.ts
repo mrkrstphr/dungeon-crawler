@@ -82,7 +82,6 @@ function calculateNextMove(state: GameState): Partial<GameState> {
     return {
       mode: 'floorComplete',
       moveTo: undefined,
-      floorMoves: 0,
       map: nextMap,
       floor: state.floor + 1,
       currentPosition: playerPos,
@@ -127,8 +126,6 @@ function calculateNextMove(state: GameState): Partial<GameState> {
         ? Math.min(state.health + 5, maxHealth)
         : state.health,
     map: newMap,
-    floorMoves: state.floorMoves + 1,
-    totalMoves: state.totalMoves + 1,
     messages: [
       ...getNewMessagesForTurn(tile, isMovementComplete),
       ...state.messages,
@@ -140,6 +137,7 @@ function calculateNextMove(state: GameState): Partial<GameState> {
         tile === Tiles.COIN
           ? state.floorStats.coinsCollected + 1
           : state.floorStats.coinsCollected,
+      numberOfMoves: state.floorStats.numberOfMoves + 1,
     },
   };
 }

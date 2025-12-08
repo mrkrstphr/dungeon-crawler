@@ -34,6 +34,8 @@ export type FloorStats = {
   treasures: number;
   treasuresOpened: number;
   hitsTaken: number;
+  numberOfRolls: number;
+  numberOfMoves: number;
 };
 
 export type GameStats = {
@@ -42,6 +44,8 @@ export type GameStats = {
   lifetimeHitsTaken: number;
   levels100percent: number;
   levelsNoDamage: number;
+  numberOfRolls: number;
+  numberOfMoves: number;
 };
 
 export type GameState = {
@@ -64,8 +68,6 @@ export type GameState = {
   moveTo?: [number, number];
   positions: [number, number][];
   roll?: number;
-  floorMoves: number;
-  totalMoves: number;
   messages: string[];
   version: string;
   floorStats: FloorStats;

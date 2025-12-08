@@ -43,6 +43,8 @@ export const calculateFloorStats = (map: Map) => ({
   treasures: countCells(map, 'T'),
   treasuresOpened: 0,
   hitsTaken: 0,
+  numberOfRolls: 0,
+  numberOfMoves: 0,
 });
 
 /**
@@ -67,4 +69,6 @@ export const calculateGameStats = (
     floorStats.hitsTaken === 0 && floorStats.monstersDefeated > 0
       ? gameStats.levelsNoDamage + 1
       : gameStats.levelsNoDamage,
+  numberOfRolls: gameStats.numberOfRolls + floorStats.numberOfRolls,
+  numberOfMoves: gameStats.numberOfMoves + floorStats.numberOfMoves,
 });

@@ -9,6 +9,11 @@ export function rollDieHandler(
 ): GameState {
   const availableMoves = computeAllowedMoves(state.map, value);
 
+  const floorStats = {
+    ...state.floorStats,
+    numberOfRolls: state.floorStats.numberOfRolls + 1,
+  };
+
   if (availableMoves.size === 0) {
     return {
       ...state,
@@ -17,6 +22,7 @@ export function rollDieHandler(
         `Oops! You rolled a ${value}, but there are no valid moves. Roll again.`,
         ...state.messages,
       ],
+      floorStats,
     };
   }
 
@@ -25,5 +31,6 @@ export function rollDieHandler(
     mode: 'selectMove',
     roll: value,
     messages: [`You rolled a ${value}. Select your move.`, ...state.messages],
+    floorStats,
   };
 }
