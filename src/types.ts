@@ -58,14 +58,15 @@ export type Settings = {
 export type GameState = {
   floor: number;
   mode:
+    | 'battle'
     | 'battleResult'
     | 'claimTreasure'
     | 'floorComplete'
+    | 'gameOver'
+    | 'moving'
     | 'roll'
     | 'selectMove'
-    | 'moving'
     | 'shop'
-    | 'battle'
     | 'treasure'
     | 'treasureResult';
   map: Map;

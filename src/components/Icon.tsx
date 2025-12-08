@@ -3,7 +3,12 @@ import { FaAward, FaRegHeart, FaSpaghettiMonsterFlying } from 'react-icons/fa6';
 import { GiSpiderWeb } from 'react-icons/gi';
 import { IoListOutline } from 'react-icons/io5';
 import { LuShieldQuestion, LuSword } from 'react-icons/lu';
-import { PiCoinLight, PiStairs, PiTreasureChestThin } from 'react-icons/pi';
+import {
+  PiCoinLight,
+  PiSmileyXEyes,
+  PiStairs,
+  PiTreasureChestThin,
+} from 'react-icons/pi';
 import { TbMessageShare } from 'react-icons/tb';
 import { classNames } from '../lib/classNames';
 
@@ -12,6 +17,7 @@ export type IconProps = IconBaseProps & {
     | 'award'
     | 'coin'
     | 'confirm'
+    | 'dead'
     | 'heart'
     | 'menu'
     | 'messages'
@@ -32,6 +38,8 @@ export function Icon({ className, type, ...props }: IconProps) {
       return <FaAward className={cn('text-yellow-500')} {...props} />;
     case 'confirm':
       return <LuShieldQuestion className={className} {...props} />;
+    case 'dead':
+      return <PiSmileyXEyes className={cn('fill-stone-500')} {...props} />;
     case 'heart':
       return <FaRegHeart className={cn('fill-red-500')} {...props} />;
     case 'monster':

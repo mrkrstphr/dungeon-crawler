@@ -4,6 +4,7 @@ import { BattleMode } from './components/BattleMode';
 import { Button } from './components/Button';
 import { FloorComplete } from './components/FloorComplete';
 import { GameMap } from './components/GameMap';
+import { GameOver } from './components/GameOver';
 import { Hud } from './components/Hud';
 import { Icon } from './components/Icon';
 import { Menu } from './components/Menu';
@@ -59,6 +60,8 @@ function App() {
           <Menu onClose={toggleMenuOpen} />
         ) : messagesOpen ? (
           <Messages onClose={toggleMessagesOpen} />
+        ) : gameState.mode === 'gameOver' ? (
+          <GameOver />
         ) : gameState.mode === 'floorComplete' ? (
           <FloorComplete />
         ) : battleModes.includes(gameState.mode) ? (
