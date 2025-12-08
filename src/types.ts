@@ -52,6 +52,7 @@ export type GameStats = {
 export type Settings = {
   instantRoll: boolean;
   moveAnyDirection: boolean;
+  movementSpeed: 1 | 2 | 3;
 };
 
 export type GameState = {

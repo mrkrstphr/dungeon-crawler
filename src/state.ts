@@ -7,6 +7,7 @@ import type { GameState, Settings } from './types';
 export const defaultSettings: Settings = {
   instantRoll: false,
   moveAnyDirection: false,
+  movementSpeed: 1,
 };
 
 export const createNewGame = (
