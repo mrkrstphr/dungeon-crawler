@@ -1,12 +1,41 @@
 import confetti from 'canvas-confetti';
 import { useEffect } from 'react';
 import { useDescendAction } from '../hooks/useDescendAction';
+import { useFloorStats } from '../hooks/useFloorStats';
+import { classNames } from '../lib/classNames';
 import { Button } from './Button';
-import { Icon } from './Icon';
+import { Icon, type IconProps } from './Icon';
 import { WalledFrame } from './WalledFrame';
+
+const classes = (className: string | false | undefined) =>
+  classNames(
+    'inline-flex items-center justify-center gap-2',
+    'font-medium rounded-md border',
+    'border-stone-300 bg-transparent text-stone-600 shadow-stone-400 dark:shadow-stone-700',
+    'dark:text-stone-300 dark:border-stone-700',
+    'p-2',
+    'flex-1',
+    className,
+  );
+
+const FloorStat = ({
+  className,
+  icon,
+  value,
+}: {
+  icon: IconProps['type'];
+  className?: string;
+  value: number;
+}) => (
+  <div className={classes(className)}>
+    <Icon type={icon} />
+    <div className="text-lg">{value}</div>
+  </div>
+);
 
 export function FloorComplete() {
   const descend = useDescendAction();
+  const { coinsCollected, monstersDefeated, treasuresOpened } = useFloorStats();
 
   useEffect(() => {
     confetti({
@@ -22,12 +51,32 @@ export function FloorComplete() {
 
       <Icon type="award" className="size-12" />
 
+      <div className="flex items-center gap-2 w-full py-1 md:py-2">
+        <FloorStat
+          icon="coin"
+          className="text-yellow-500!"
+          value={coinsCollected}
+        />
+
+        <FloorStat
+          icon="monster"
+          className="text-green-500!"
+          value={monstersDefeated}
+        />
+
+        <FloorStat
+          icon="treasure"
+          className="text-yellow-500!"
+          value={treasuresOpened}
+        />
+      </div>
+
       <p>
         You've survived the floor and made it to the exit! Beware what awaits as
         you descend to the next floor...
       </p>
 
-      <Button className="mt-4" onClick={descend}>
+      <Button className="mt-2 md:mt-4" onClick={descend}>
         Continue
       </Button>
     </WalledFrame>
