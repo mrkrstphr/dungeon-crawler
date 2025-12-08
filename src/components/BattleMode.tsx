@@ -3,12 +3,14 @@ import { useBattleResultAction } from '../hooks/useBattleResultAction';
 import { useEndBattleAction } from '../hooks/useEndBattleAction';
 import { useMode } from '../hooks/useMode';
 import { useRoll } from '../hooks/useRoll';
+import { useSettings } from '../hooks/useSettings';
 import { Icon } from './Icon';
 import { RollableDie } from './RollableDie';
 import { WalledFrame } from './WalledFrame';
 
 export function BattleMode() {
   const mode = useMode();
+  const { instantRoll } = useSettings();
   const result = useRoll();
   const [rolledValue, setRolledValue] = useState<number | undefined>(
     mode === 'battleResult' ? result : undefined,
@@ -38,8 +40,9 @@ export function BattleMode() {
         <>
           <div className="flex justify-center mt-4 md:mt-8">
             <RollableDie
-              value={rolledValue ?? 3}
               enabled
+              instantRoll={instantRoll}
+              value={rolledValue ?? 3}
               onValueChange={(value) => {
                 setRolledValue(value);
                 battleResult(value);

@@ -48,6 +48,11 @@ export type GameStats = {
   numberOfMoves: number;
 };
 
+export type Settings = {
+  instantRoll: boolean;
+  moveAnyDirection: boolean;
+};
+
 export type GameState = {
   floor: number;
   mode:
@@ -73,4 +78,5 @@ export type GameState = {
   floorStats: FloorStats;
   gameStats: GameStats;
   badgesEarned: string[];
+  settings: Settings;
 };

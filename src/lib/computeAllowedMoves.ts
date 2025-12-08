@@ -1,27 +1,37 @@
 import { Tiles, type Map, type TileType } from '../types';
 import { findPlayer, isWall } from './map';
 
+const diagonalMoves: Array<[number, number]> = [
+  [1, 1],
+  [1, -1],
+  [-1, 1],
+  [-1, -1],
+];
+
+const orthogonalMoves: Array<[number, number]> = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+];
+
 // Determine where the player is allowed to move on the map based on their roll score
-export function computeAllowedMoves(map: Map, roll: number): Set<string> {
+export function computeAllowedMoves(
+  map: Map,
+  roll: number,
+  allowAnyDirection: boolean = false,
+): Set<string> {
   const allowed = new Set<string>();
 
   const playerPos = findPlayer(map);
   if (!playerPos) return allowed;
 
   const isEven = roll % 2 === 0;
-  const directions: Array<[number, number]> = isEven
-    ? [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-      ]
-    : [
-        [1, 1],
-        [1, -1],
-        [-1, 1],
-        [-1, -1],
-      ];
+  const directions: Array<[number, number]> = allowAnyDirection
+    ? [...diagonalMoves, ...orthogonalMoves]
+    : isEven
+    ? orthogonalMoves
+    : diagonalMoves;
 
   // For each direction, walk straight up to roll steps.
   for (const [dx, dy] of directions) {

@@ -2,22 +2,34 @@ import { useEffect, useRef, useState } from 'react';
 import { getRandomDieValue } from '../lib/getRandomDieValue';
 import { Die } from './Die';
 
-export function RollableDie({
-  enabled,
-  value,
-  onValueChange,
-}: {
+export type RollableDieProps = {
   enabled?: boolean;
+  instantRoll?: boolean;
   value?: number;
   onValueChange?: (value: number) => void;
-}) {
+};
+
+export function RollableDie({
+  enabled,
+  instantRoll = false,
+  value,
+  onValueChange,
+}: RollableDieProps) {
   const [isRolling, setIsRolling] = useState(false);
   const [rollValue, setRollValue] = useState<number | null>(null);
 
-  const rollTimeoutRef = useRef<number | null>(null);
+  const rollTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  const handleOnClick = () =>
-    enabled && !isRolling ? setIsRolling(true) : null;
+  const handleOnClick = () => {
+    if (!enabled) return;
+    if (isRolling) return;
+
+    if (instantRoll) {
+      onValueChange?.(getRandomDieValue());
+    } else {
+      setIsRolling(true);
+    }
+  };
 
   useEffect(() => {
     if (isRolling) {

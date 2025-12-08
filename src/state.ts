@@ -2,9 +2,16 @@ import { version } from '../package.json';
 import { GRID_HEIGHT, GRID_WIDTH } from './constants';
 import { generateMap } from './lib/generateMap';
 import { calculateFloorStats, findPlayer } from './lib/map';
-import type { GameState } from './types';
+import type { GameState, Settings } from './types';
 
-export const createNewGame = (): GameState => {
+export const defaultSettings: Settings = {
+  instantRoll: false,
+  moveAnyDirection: false,
+};
+
+export const createNewGame = (
+  settings: Settings = defaultSettings,
+): GameState => {
   const map = generateMap(GRID_WIDTH, GRID_HEIGHT);
   const playerPosition = findPlayer(map);
 
@@ -29,5 +36,6 @@ export const createNewGame = (): GameState => {
       numberOfRolls: 0,
       numberOfMoves: 0,
     },
+    settings,
   };
 };

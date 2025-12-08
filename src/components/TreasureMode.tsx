@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useCollectTreasureAction } from '../hooks/useCollectTreasureAction';
 import { useMode } from '../hooks/useMode';
 import { useRoll } from '../hooks/useRoll';
+import { useSettings } from '../hooks/useSettings';
 import { useTreasureResultAction } from '../hooks/useTreasureResultAction';
 import { treasureRollPrize } from '../lib/treasureRollPrize';
 import { Icon } from './Icon';
@@ -9,6 +10,7 @@ import { RollableDie } from './RollableDie';
 import { WalledFrame } from './WalledFrame';
 
 export function TreasureMode() {
+  const { instantRoll } = useSettings();
   const mode = useMode();
   const result = useRoll();
   const [rolledValue, setRolledValue] = useState<number | undefined>(
@@ -33,8 +35,9 @@ export function TreasureMode() {
           </div>
           <div className="flex justify-center mt-4 md:mt-8">
             <RollableDie
-              value={rolledValue ?? 3}
               enabled
+              instantRoll={instantRoll}
+              value={rolledValue ?? 3}
               onValueChange={(value) => {
                 setRolledValue(value);
                 treasureResult(value);

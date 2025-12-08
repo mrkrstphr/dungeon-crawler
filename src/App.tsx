@@ -75,6 +75,7 @@ function App() {
             <div className="flex flex-col gap-3 items-center justify-center">
               <RollableDie
                 enabled={gameState.mode === 'roll'}
+                instantRoll={gameState.settings.instantRoll}
                 value={gameState.roll ?? 1}
                 onValueChange={(roll) => {
                   rollDie(roll);

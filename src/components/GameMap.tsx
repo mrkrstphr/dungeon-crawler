@@ -1,5 +1,6 @@
 import { useMode } from '../hooks/useMode';
 import { useRoll } from '../hooks/useRoll';
+import { useSettings } from '../hooks/useSettings';
 import { useStartMoveAction } from '../hooks/useStartMoveAction';
 import { classNames } from '../lib/classNames';
 import { computeAllowedMoves } from '../lib/computeAllowedMoves';
@@ -55,17 +56,19 @@ function RenderBlock({
 
 export function GameMap({ className, map }: { className?: string; map: Map }) {
   const mode = useMode();
+  const { moveAnyDirection } = useSettings();
   const roll = useRoll();
   const startMove = useStartMoveAction();
 
   const allowedMoves =
-    mode === 'selectMove' && roll ? computeAllowedMoves(map, roll) : undefined;
+    mode === 'selectMove' && roll
+      ? computeAllowedMoves(map, roll, moveAnyDirection)
+      : new Set([]);
 
   const handleCellSelect = (x: number, y: number) => () => {
     if (mode !== 'selectMove' || !roll) return;
 
-    const allowed = computeAllowedMoves(map, roll);
-    if (allowed.has(`${x},${y}`)) {
+    if (allowedMoves.has(`${x},${y}`)) {
       startMove(x, y);
     }
   };
@@ -80,7 +83,7 @@ export function GameMap({ className, map }: { className?: string; map: Map }) {
             <RenderBlock
               key={x}
               cell={cell}
-              isAllowed={allowedMoves && allowedMoves.has(`${x},${y}`)}
+              isAllowed={allowedMoves.has(`${x},${y}`)}
               onClick={handleCellSelect(x, y)}
             />
           ))}

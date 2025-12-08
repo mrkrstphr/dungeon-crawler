@@ -7,7 +7,11 @@ export function rollDieHandler(
   state: GameState,
   { value }: RollDieAction,
 ): GameState {
-  const availableMoves = computeAllowedMoves(state.map, value);
+  const availableMoves = computeAllowedMoves(
+    state.map,
+    value,
+    state.settings.moveAnyDirection,
+  );
 
   const floorStats = {
     ...state.floorStats,
