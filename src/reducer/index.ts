@@ -8,6 +8,7 @@ import { rollDieHandler } from './handlers/rollDie';
 import { startMoveHandler } from './handlers/startMove';
 import { treasureResultHandler } from './handlers/treasureResult';
 import { updateMoveHandler } from './handlers/updateMove';
+import { updateSettingsHandler } from './handlers/updateSettings';
 
 type GenericHandler = (state: GameState, action: GameAction) => GameState;
 
@@ -23,6 +24,7 @@ const actionTypeHandlerMap: Partial<
   START_MOVE: startMoveHandler as GenericHandler,
   TREASURE_RESULT: treasureResultHandler as GenericHandler,
   UPDATE_MOVE: updateMoveHandler as GenericHandler,
+  UPDATE_SETTINGS: updateSettingsHandler as GenericHandler,
 };
 
 export function reducer(state: GameState, action: GameAction): GameState {

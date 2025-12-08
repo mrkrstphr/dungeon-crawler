@@ -24,7 +24,8 @@ export type GameAction =
   | { type: 'START_MOVE'; x: number; y: number }
   | { type: 'UPDATE_MOVE' }
   | { type: 'TREASURE_RESULT'; roll: number }
-  | { type: 'NEW_GAME' };
+  | { type: 'NEW_GAME' }
+  | { type: 'UPDATE_SETTINGS'; settings: Settings };
 
 export type FloorStats = {
   monsters: number;

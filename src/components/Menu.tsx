@@ -4,6 +4,7 @@ import { version } from '../../package.json';
 import { Button } from './Button';
 import { ConfirmNewGame } from './ConfirmNewGame';
 import { Debug } from './Debug';
+import { Settings } from './Settings';
 import { WalledFrame } from './WalledFrame';
 
 export type MenuProps = {
@@ -14,10 +15,12 @@ function MainMenu({
   onClose,
   onDebugClick,
   onNewGameClick,
+  onSettingsClick,
 }: {
   onClose?: () => void;
   onDebugClick: () => void;
   onNewGameClick: () => void;
+  onSettingsClick?: () => void;
 }) {
   return (
     <>
@@ -31,10 +34,10 @@ function MainMenu({
         <div className="w-8">{/* spacer */}</div>
       </div>
 
-      <p className="mt-2 md:mt-4 text-sm hidden md:block">
-        Please listen closely as our menu options have recently changed.
-      </p>
       <div className="flex flex-col gap-4 mt-4 md:mt-8 max-w-3/4 items-center mx-auto">
+        <Button type="button" className="w-full" onClick={onSettingsClick}>
+          Settings
+        </Button>
         <Button type="button" className="w-full" onClick={onNewGameClick}>
           Start New Game
         </Button>
@@ -58,11 +61,15 @@ function MainMenu({
 export function Menu({ onClose }: MenuProps) {
   const [debugOpen, setDebugOpen] = useState(false);
   const [confirmNewGameOpen, setConfirmNewGameOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const handleOnNewGameClick = () => setConfirmNewGameOpen(true);
   const handleToggleDebug = () => setDebugOpen(!debugOpen);
+  const handleOnSettingsClick = () => setSettingsOpen(true);
 
-  return (
+  return settingsOpen ? (
+    <Settings onClose={() => setSettingsOpen(false)} />
+  ) : (
     <WalledFrame className="p-4">
       {debugOpen ? (
         <Debug onClose={handleToggleDebug} />
@@ -79,6 +86,7 @@ export function Menu({ onClose }: MenuProps) {
           onClose={onClose}
           onDebugClick={handleToggleDebug}
           onNewGameClick={handleOnNewGameClick}
+          onSettingsClick={handleOnSettingsClick}
         />
       )}
     </WalledFrame>
