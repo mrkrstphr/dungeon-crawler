@@ -1,5 +1,6 @@
 import { useEffect, useReducer, type ReactNode } from 'react';
 import { DungeonContext } from './DungeonContext';
+import { fetchSettings } from './lib/localStorageState';
 import { reducer } from './reducer';
 import { createNewGame, defaultSettings } from './state';
 import type { GameState } from './types';
@@ -18,10 +19,7 @@ export const DungeonProvider: React.FC<DungeonProviderProps> = ({
   children,
 }) => {
   const storedState = localStorage.getItem('currentGame');
-  const storedSettings = localStorage.getItem('gameSettings');
-  const settings = storedSettings
-    ? JSON.parse(storedSettings)
-    : defaultSettings;
+  const settings = fetchSettings() || defaultSettings;
   const initialState: GameState = storedState
     ? upgradeState(JSON.parse(storedState))
     : createNewGame(settings);
