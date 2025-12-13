@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { MockedProvider } from '../test/mockedProvider';
+import { MockedProvider } from '../test/MockedProvider';
 import { TreasureMode } from './TreasureMode';
 
 const meta = {
