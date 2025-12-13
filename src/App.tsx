@@ -64,7 +64,11 @@ function App() {
           <TreasureMode />
         ) : (
           <>
-            <GameMap className="mb-4" map={gameState.map} />
+            <GameMap
+              className="mb-4"
+              playerPosition={gameState.currentPosition}
+              map={gameState.map}
+            />
             <div className="mb-4 text-sm text-stone-500 dark:text-stone-400">
               <span>{head(gameState.messages)}</span>
             </div>

@@ -54,7 +54,15 @@ function RenderBlock({
   return <Block {...props} />;
 }
 
-export function GameMap({ className, map }: { className?: string; map: Map }) {
+export function GameMap({
+  className,
+  map,
+  playerPosition,
+}: {
+  className?: string;
+  map: Map;
+  playerPosition: [number, number];
+}) {
   const mode = useMode();
   const { moveAnyDirection } = useSettings();
   const roll = useRoll();
@@ -62,7 +70,7 @@ export function GameMap({ className, map }: { className?: string; map: Map }) {
 
   const allowedMoves =
     mode === 'selectMove' && roll
-      ? computeAllowedMoves(map, roll, moveAnyDirection)
+      ? computeAllowedMoves(map, playerPosition, roll, moveAnyDirection)
       : new Set([]);
 
   const handleCellSelect = (x: number, y: number) => () => {
@@ -82,7 +90,9 @@ export function GameMap({ className, map }: { className?: string; map: Map }) {
           {row.map((cell, x) => (
             <RenderBlock
               key={x}
-              cell={cell}
+              cell={
+                playerPosition[0] === x && playerPosition[1] === y ? 'P' : cell
+              }
               isAllowed={allowedMoves.has(`${x},${y}`)}
               onClick={handleCellSelect(x, y)}
             />

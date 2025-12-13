@@ -9,6 +9,7 @@ export function rollDieHandler(
 ): GameState {
   const availableMoves = computeAllowedMoves(
     state.map,
+    state.currentPosition,
     value,
     state.settings.moveAnyDirection,
   );

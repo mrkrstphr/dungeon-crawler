@@ -56,11 +56,7 @@ function calculateNextMove(state: GameState): Partial<GameState> {
   // replace old player position with empty space
   const newMap = state.map.map((row, y) =>
     row.map((cell, x) =>
-      x === currentX && y === currentY
-        ? Tiles.EMPTY
-        : x === nextX && y === nextY
-        ? Tiles.PLAYER
-        : cell,
+      x === currentX && y === currentY ? Tiles.EMPTY : cell,
     ),
   );
 
