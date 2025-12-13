@@ -3,6 +3,7 @@ import { battleResultHandler } from './handlers/battleResult';
 import { collectTreasureHandler } from './handlers/collectTreasure';
 import { descendHandler } from './handlers/descend';
 import { endBattleHandler } from './handlers/endBattle';
+import { finalizeRoundHandler } from './handlers/finalizeRound';
 import { newGameHandler } from './handlers/newGame';
 import { rollDieHandler } from './handlers/rollDie';
 import { startMoveHandler } from './handlers/startMove';
@@ -19,6 +20,7 @@ const actionTypeHandlerMap: Partial<
   COLLECT_TREASURE: collectTreasureHandler as GenericHandler,
   DESCEND: descendHandler as GenericHandler,
   END_BATTLE: endBattleHandler as GenericHandler,
+  FINALIZE_ROUND: finalizeRoundHandler as GenericHandler,
   NEW_GAME: newGameHandler as GenericHandler,
   ROLL_DIE: rollDieHandler as GenericHandler,
   START_MOVE: startMoveHandler as GenericHandler,

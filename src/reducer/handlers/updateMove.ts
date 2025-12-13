@@ -1,5 +1,20 @@
 import { Tiles, type GameState, type TileType } from '../../types';
 
+type EndOfRoadTile =
+  | typeof Tiles.MONSTER
+  | typeof Tiles.TREASURE
+  | typeof Tiles.WEB;
+
+const END_OF_ROAD_TILES = [
+  Tiles.MONSTER,
+  Tiles.TREASURE,
+  Tiles.WEB,
+] as const satisfies readonly EndOfRoadTile[];
+
+function isEndOfRoadTile(tile: TileType): tile is EndOfRoadTile {
+  return END_OF_ROAD_TILES.includes(tile as EndOfRoadTile);
+}
+
 function getNewMessagesForTurn(
   tile: TileType,
   isMovementComplete: boolean,
@@ -13,19 +28,6 @@ function getNewMessagesForTurn(
     case Tiles.HEALTH:
       messages.push('You found a health potion! +5 Health.');
       break;
-    case Tiles.MONSTER:
-      messages.push('You encountered a monster! Prepare for battle.');
-      return messages;
-    case Tiles.TREASURE:
-      messages.push(
-        "You found a treasure chest! Open it to see what's inside.",
-      );
-      return messages;
-    case Tiles.WEB:
-      messages.push(
-        "You got caught in a web! You're stuck here for a turn, and you dropped a coin.",
-      );
-      break;
   }
 
   if (isMovementComplete) {
@@ -35,10 +37,9 @@ function getNewMessagesForTurn(
   return messages;
 }
 
-// Calculate the next, incremental move towards the target position
-function calculateNextMove(state: GameState): Partial<GameState> {
+export function updateMoveHandler(state: GameState): GameState {
   if (!state.moveTo) {
-    return { mode: 'roll' };
+    return { ...state, mode: 'movementComplete' };
   }
 
   const [currentX, currentY] = state.currentPosition;
@@ -52,8 +53,8 @@ function calculateNextMove(state: GameState): Partial<GameState> {
 
   const tile = state.map[nextY][nextX];
 
-  // update the map to put the player at the new position
-  // replace old player position with empty space
+  // update the map to replace old player position with empty space
+  // whatever was there before is gone now
   const newMap = state.map.map((row, y) =>
     row.map((cell, x) =>
       x === currentX && y === currentY ? Tiles.EMPTY : cell,
@@ -63,43 +64,19 @@ function calculateNextMove(state: GameState): Partial<GameState> {
   // TODO: store this elsewhere so we can apply potions + leveling up
   const maxHealth = 20;
 
-  if (tile === Tiles.EXIT) {
-    return {
-      map: newMap,
-      mode: 'floorComplete',
-      moveTo: undefined,
-      messages: [
-        'You found the exit; descending to the next floor.',
-        ...state.messages,
-      ],
-    };
-  }
-
   const isMovementComplete = nextX === targetX && nextY === targetY;
+  const endOfRoad = isEndOfRoadTile(tile);
 
-  // FIXME: this is gross
   const nextMode =
-    tile === Tiles.MONSTER
-      ? 'battle'
-      : tile === Tiles.TREASURE
-      ? 'treasure'
-      : isMovementComplete
-      ? 'roll'
-      : tile === Tiles.WEB
-      ? 'roll'
-      : 'moving';
+    isMovementComplete || endOfRoad ? 'movementComplete' : 'moving';
 
   return {
+    ...state,
     mode: nextMode,
     positions: [...state.positions, [nextX, nextY]],
     currentPosition: [nextX, nextY],
     // TODO: should coins be constant or random? map assigned?
-    coins:
-      tile === Tiles.COIN
-        ? state.coins + 3
-        : tile === Tiles.WEB
-        ? Math.max(0, state.coins - 1)
-        : state.coins,
+    coins: tile === Tiles.COIN ? state.coins + 3 : state.coins,
     // TODO: should health pickups be constant or random? map assigned?
     health:
       tile === Tiles.HEALTH
@@ -119,12 +96,5 @@ function calculateNextMove(state: GameState): Partial<GameState> {
           : state.floorStats.coinsCollected,
       numberOfMoves: state.floorStats.numberOfMoves + 1,
     },
-  };
-}
-
-export function updateMoveHandler(state: GameState): GameState {
-  return {
-    ...state,
-    ...calculateNextMove(state),
   };
 }

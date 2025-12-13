@@ -1,0 +1,58 @@
+import { availableAchievements } from '../state';
+import type { Achievement, GameState } from '../types';
+
+export function awardAchievements(state: GameState): Achievement['id'][] {
+  const preAwardedAchievements = state.achievementsEarned;
+
+  const unawardedAchievements = availableAchievements.filter(
+    (achievement) => !preAwardedAchievements.includes(achievement.id),
+  );
+
+  const newlyAwardedAchievements = unawardedAchievements.filter(
+    (achievement) => {
+      if (achievement.conditions.floor !== undefined) {
+        if (state.floor < achievement.conditions.floor) {
+          return false;
+        }
+      }
+
+      if (achievement.conditions.lifetimeMonstersDefeated !== undefined) {
+        if (
+          state.gameStats.lifetimeMonstersDefeated <
+          achievement.conditions.lifetimeMonstersDefeated
+        ) {
+          return false;
+        }
+      }
+
+      if (achievement.conditions.lifetimeCoins !== undefined) {
+        if (
+          state.gameStats.lifetimeCoins < achievement.conditions.lifetimeCoins
+        ) {
+          return false;
+        }
+      }
+
+      if (achievement.conditions.levelsNoDamage !== undefined) {
+        if (
+          state.gameStats.levelsNoDamage < achievement.conditions.levelsNoDamage
+        ) {
+          return false;
+        }
+      }
+
+      if (achievement.conditions.levels100percent !== undefined) {
+        if (
+          state.gameStats.levels100percent <
+          achievement.conditions.levels100percent
+        ) {
+          return false;
+        }
+      }
+
+      return true;
+    },
+  );
+
+  return newlyAwardedAchievements.map((a) => a.id);
+}

@@ -1,10 +1,6 @@
 import { GRID_HEIGHT, GRID_WIDTH } from '../../constants';
 import { generateMap } from '../../lib/generateMap';
-import {
-  calculateFloorStats,
-  calculateGameStats,
-  findPlayer,
-} from '../../lib/map';
+import { calculateFloorStats, findPlayer } from '../../lib/map';
 import type { GameState } from '../../types';
 
 export function descendHandler(state: GameState): GameState {
@@ -23,6 +19,5 @@ export function descendHandler(state: GameState): GameState {
       ...state.messages,
     ],
     floorStats: calculateFloorStats(nextMap),
-    gameStats: calculateGameStats(state.gameStats, state.floorStats),
   };
 }
