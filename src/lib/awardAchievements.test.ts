@@ -11,8 +11,8 @@ const minimalState = {
     lifetimeCoins: 0,
     lifetimeMonstersDefeated: 0,
     lifetimeHitsTaken: 0,
-    levels100percent: 0,
-    levelsNoDamage: 0,
+    floors100percent: 0,
+    floorsNoDamage: 0,
     numberOfRolls: 0,
     numberOfMoves: 0,
   },
@@ -159,7 +159,7 @@ describe('awardAchievements', () => {
         ...minimalState,
         gameStats: {
           ...minimalState.gameStats,
-          levelsNoDamage: 0,
+          floorsNoDamage: 0,
         },
       };
       expect(awardAchievements(state)).toEqual([]);
@@ -170,7 +170,7 @@ describe('awardAchievements', () => {
         ...minimalState,
         gameStats: {
           ...minimalState.gameStats,
-          levelsNoDamage: 1,
+          floorsNoDamage: 1,
         },
       };
       expect(awardAchievements(state)).toEqual(['INV1']);
@@ -181,7 +181,7 @@ describe('awardAchievements', () => {
         ...minimalState,
         gameStats: {
           ...minimalState.gameStats,
-          levelsNoDamage: 3,
+          floorsNoDamage: 3,
         },
       };
       expect(awardAchievements(state)).toEqual(['INV1']);
@@ -192,7 +192,7 @@ describe('awardAchievements', () => {
         ...minimalState,
         gameStats: {
           ...minimalState.gameStats,
-          levelsNoDamage: 3,
+          floorsNoDamage: 3,
         },
         achievementsEarned: ['INV1'],
       };
@@ -206,7 +206,7 @@ describe('awardAchievements', () => {
         ...minimalState,
         gameStats: {
           ...minimalState.gameStats,
-          levels100percent: 0,
+          floors100percent: 0,
         },
       };
       expect(awardAchievements(state)).toEqual([]);
@@ -217,7 +217,7 @@ describe('awardAchievements', () => {
         ...minimalState,
         gameStats: {
           ...minimalState.gameStats,
-          levels100percent: 1,
+          floors100percent: 1,
         },
       };
       expect(awardAchievements(state)).toEqual(['PERF1']);
@@ -228,7 +228,7 @@ describe('awardAchievements', () => {
         ...minimalState,
         gameStats: {
           ...minimalState.gameStats,
-          levels100percent: 4,
+          floors100percent: 4,
         },
       };
       expect(awardAchievements(state)).toEqual(['PERF1']);
@@ -239,7 +239,7 @@ describe('awardAchievements', () => {
         ...minimalState,
         gameStats: {
           ...minimalState.gameStats,
-          levels100percent: 4,
+          floors100percent: 4,
         },
         achievementsEarned: ['PERF1'],
       };

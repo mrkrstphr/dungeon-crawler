@@ -44,8 +44,8 @@ export type GameStats = {
   lifetimeCoins: number;
   lifetimeMonstersDefeated: number;
   lifetimeHitsTaken: number;
-  levels100percent: number;
-  levelsNoDamage: number;
+  floors100percent: number;
+  floorsNoDamage: number;
   numberOfRolls: number;
   numberOfMoves: number;
 };
@@ -58,8 +58,8 @@ export type Achievement = {
     floor?: number;
     lifetimeMonstersDefeated?: number;
     lifetimeCoins?: number;
-    levelsNoDamage?: number;
-    levels100percent?: number;
+    floorsNoDamage?: number;
+    floors100percent?: number;
   };
 };
 

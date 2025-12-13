@@ -33,13 +33,13 @@ export const availableAchievements = [
     id: 'INV1',
     name: 'Untouchable',
     description: 'Complete a floor without taking damage',
-    conditions: { levelsNoDamage: 1 },
+    conditions: { floorsNoDamage: 1 },
   },
   {
     id: 'PERF1',
     name: 'Perfectionist',
     description: 'Defeat all monsters, collect all coins and treasures',
-    conditions: { levels100percent: 1 },
+    conditions: { floors100percent: 1 },
   },
 ];
 
@@ -65,8 +65,8 @@ export const createNewGame = (
       lifetimeCoins: 0,
       lifetimeMonstersDefeated: 0,
       lifetimeHitsTaken: 0,
-      levels100percent: 0,
-      levelsNoDamage: 0,
+      floors100percent: 0,
+      floorsNoDamage: 0,
       numberOfRolls: 0,
       numberOfMoves: 0,
     },

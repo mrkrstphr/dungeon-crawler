@@ -80,10 +80,10 @@ describe('calculateGameStats', () => {
     ).toEqual(4);
   });
 
-  test('should increment levels100percent when floor completed at 100%', () => {
+  test('should increment floors100percent when floor completed at 100%', () => {
     expect(
       calculateGameStats(
-        { levels100percent: 2 } as GameStats,
+        { floors100percent: 2 } as GameStats,
         {
           coinsCollected: 10,
           coins: 10,
@@ -92,12 +92,12 @@ describe('calculateGameStats', () => {
           treasuresOpened: 3,
           treasures: 3,
         } as FloorStats,
-      ).levels100percent,
+      ).floors100percent,
     ).toEqual(3);
 
     expect(
       calculateGameStats(
-        { levels100percent: 0 } as GameStats,
+        { floors100percent: 0 } as GameStats,
         {
           coinsCollected: 7,
           coins: 7,
@@ -106,12 +106,12 @@ describe('calculateGameStats', () => {
           treasuresOpened: 2,
           treasures: 2,
         } as FloorStats,
-      ).levels100percent,
+      ).floors100percent,
     ).toEqual(1);
 
     expect(
       calculateGameStats(
-        { levels100percent: 1 } as GameStats,
+        { floors100percent: 1 } as GameStats,
         {
           coinsCollected: 0,
           coins: 5,
@@ -120,42 +120,42 @@ describe('calculateGameStats', () => {
           treasuresOpened: 0,
           treasures: 1,
         } as FloorStats,
-      ).levels100percent,
+      ).floors100percent,
     ).toEqual(1);
   });
 
-  test('should increment levelsNoDamage when floor completed without taking damage', () => {
+  test('should increment floorsNoDamage when floor completed without taking damage', () => {
     expect(
       calculateGameStats(
-        { levelsNoDamage: 3 } as GameStats,
+        { floorsNoDamage: 3 } as GameStats,
         {
           hitsTaken: 0,
           monstersDefeated: 6,
           monsters: 6,
         } as FloorStats,
-      ).levelsNoDamage,
+      ).floorsNoDamage,
     ).toEqual(4);
 
     expect(
       calculateGameStats(
-        { levelsNoDamage: 0 } as GameStats,
+        { floorsNoDamage: 0 } as GameStats,
         {
           hitsTaken: 0,
           monstersDefeated: 4,
           monsters: 4,
         } as FloorStats,
-      ).levelsNoDamage,
+      ).floorsNoDamage,
     ).toEqual(1);
 
     expect(
       calculateGameStats(
-        { levelsNoDamage: 2 } as GameStats,
+        { floorsNoDamage: 2 } as GameStats,
         {
           hitsTaken: 2,
           monstersDefeated: 5,
           monsters: 5,
         } as FloorStats,
-      ).levelsNoDamage,
+      ).floorsNoDamage,
     ).toEqual(2);
   });
 });

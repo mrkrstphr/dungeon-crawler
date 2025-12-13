@@ -35,7 +35,7 @@ export const findPlayer = (map: Map): [number, number] => {
  * Processes a map object and uses it to set up floor stat totals.
  * Should be called at the beginning of each floor.
  */
-export const calculateFloorStats = (map: Map) => ({
+export const calculateFloorStats = (map: Map): FloorStats => ({
   monsters: countCells(map, 'M'),
   monstersDefeated: 0,
   coins: countCells(map, 'C'),
@@ -54,22 +54,22 @@ export const calculateFloorStats = (map: Map) => ({
 export const calculateGameStats = (
   gameStats: GameStats,
   floorStats: FloorStats,
-) => ({
+): GameStats => ({
   lifetimeCoins: gameStats.lifetimeCoins + floorStats.coinsCollected,
   lifetimeMonstersDefeated:
     gameStats.lifetimeMonstersDefeated + floorStats.monstersDefeated,
   lifetimeHitsTaken: gameStats.lifetimeHitsTaken + floorStats.hitsTaken,
-  levels100percent:
+  floors100percent:
     floorStats.coinsCollected === floorStats.coins &&
     floorStats.monstersDefeated === floorStats.monsters &&
     floorStats.treasuresOpened === floorStats.treasures
-      ? gameStats.levels100percent + 1
-      : gameStats.levels100percent,
-  levelsNoDamage:
+      ? gameStats.floors100percent + 1
+      : gameStats.floors100percent,
+  floorsNoDamage:
     floorStats.hitsTaken === 0 &&
     floorStats.monstersDefeated === floorStats.monsters
-      ? gameStats.levelsNoDamage + 1
-      : gameStats.levelsNoDamage,
+      ? gameStats.floorsNoDamage + 1
+      : gameStats.floorsNoDamage,
   numberOfRolls: gameStats.numberOfRolls + floorStats.numberOfRolls,
   numberOfMoves: gameStats.numberOfMoves + floorStats.numberOfMoves,
 });

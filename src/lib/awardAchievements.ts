@@ -33,18 +33,18 @@ export function awardAchievements(state: GameState): Achievement['id'][] {
         }
       }
 
-      if (achievement.conditions.levelsNoDamage !== undefined) {
+      if (achievement.conditions.floorsNoDamage !== undefined) {
         if (
-          state.gameStats.levelsNoDamage < achievement.conditions.levelsNoDamage
+          state.gameStats.floorsNoDamage < achievement.conditions.floorsNoDamage
         ) {
           return false;
         }
       }
 
-      if (achievement.conditions.levels100percent !== undefined) {
+      if (achievement.conditions.floors100percent !== undefined) {
         if (
-          state.gameStats.levels100percent <
-          achievement.conditions.levels100percent
+          state.gameStats.floors100percent <
+          achievement.conditions.floors100percent
         ) {
           return false;
         }
