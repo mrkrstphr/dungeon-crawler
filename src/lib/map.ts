@@ -66,7 +66,8 @@ export const calculateGameStats = (
       ? gameStats.levels100percent + 1
       : gameStats.levels100percent,
   levelsNoDamage:
-    floorStats.hitsTaken === 0 && floorStats.monstersDefeated > 0
+    floorStats.hitsTaken === 0 &&
+    floorStats.monstersDefeated === floorStats.monsters
       ? gameStats.levelsNoDamage + 1
       : gameStats.levelsNoDamage,
   numberOfRolls: gameStats.numberOfRolls + floorStats.numberOfRolls,
