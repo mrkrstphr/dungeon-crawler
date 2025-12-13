@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { IoMdArrowBack } from 'react-icons/io';
 import { version } from '../../package.json';
+import { Achievements } from './Achievements';
 import { Button } from './Button';
 import { ConfirmNewGame } from './ConfirmNewGame';
 import { Debug } from './Debug';
@@ -12,11 +13,13 @@ export type MenuProps = {
 };
 
 function MainMenu({
+  onAchievementsClick,
   onClose,
   onDebugClick,
   onNewGameClick,
   onSettingsClick,
 }: {
+  onAchievementsClick?: () => void;
   onClose?: () => void;
   onDebugClick: () => void;
   onNewGameClick: () => void;
@@ -35,6 +38,9 @@ function MainMenu({
       </div>
 
       <div className="flex flex-col gap-4 mt-4 md:mt-8 max-w-3/4 items-center mx-auto">
+        <Button type="button" className="w-full" onClick={onAchievementsClick}>
+          Achievements
+        </Button>
         <Button type="button" className="w-full" onClick={onSettingsClick}>
           Settings
         </Button>
@@ -59,15 +65,19 @@ function MainMenu({
 }
 
 export function Menu({ onClose }: MenuProps) {
+  const [achievementsOpen, setAchievementsOpen] = useState(false);
   const [debugOpen, setDebugOpen] = useState(false);
   const [confirmNewGameOpen, setConfirmNewGameOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
+  const handleToggleAchievements = () => setAchievementsOpen(!achievementsOpen);
   const handleOnNewGameClick = () => setConfirmNewGameOpen(true);
   const handleToggleDebug = () => setDebugOpen(!debugOpen);
   const handleOnSettingsClick = () => setSettingsOpen(true);
 
-  return settingsOpen ? (
+  return achievementsOpen ? (
+    <Achievements onClose={handleToggleAchievements} />
+  ) : settingsOpen ? (
     <Settings onClose={() => setSettingsOpen(false)} />
   ) : (
     <WalledFrame className="p-4">
@@ -83,6 +93,7 @@ export function Menu({ onClose }: MenuProps) {
         />
       ) : (
         <MainMenu
+          onAchievementsClick={handleToggleAchievements}
           onClose={onClose}
           onDebugClick={handleToggleDebug}
           onNewGameClick={handleOnNewGameClick}

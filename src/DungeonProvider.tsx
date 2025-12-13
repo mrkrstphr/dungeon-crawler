@@ -1,6 +1,6 @@
 import { useEffect, useReducer, type ReactNode } from 'react';
 import { DungeonContext } from './DungeonContext';
-import { fetchSettings } from './lib/localStorageState';
+import { fetchAchievements, fetchSettings } from './lib/localStorageState';
 import { reducer } from './reducer';
 import { createNewGame, defaultSettings } from './state';
 import type { GameState } from './types';
@@ -19,15 +19,21 @@ export const DungeonProvider: React.FC<DungeonProviderProps> = ({
   children,
 }) => {
   const storedState = localStorage.getItem('currentGame');
+  const achievementsEarned = fetchAchievements() || [];
   const settings = fetchSettings() || defaultSettings;
   const initialState: GameState = storedState
     ? upgradeState(JSON.parse(storedState))
-    : createNewGame(settings);
+    : createNewGame(achievementsEarned, settings);
   const [state, dispatch] = useReducer(reducer, initialState);
 
   useEffect(() => {
     localStorage.setItem('currentGame', JSON.stringify(state));
+    // We save settings and achievements separately so they can persist beyond individual games
     localStorage.setItem('gameSettings', JSON.stringify(state.settings));
+    localStorage.setItem(
+      'earnedAchievements',
+      JSON.stringify(state.achievementsEarned),
+    );
   }, [state]);
 
   return (

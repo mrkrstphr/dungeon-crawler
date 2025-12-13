@@ -1,6 +1,7 @@
 import type { IconBaseProps } from 'react-icons';
 import { FaAward, FaRegHeart, FaSpaghettiMonsterFlying } from 'react-icons/fa6';
 import { GiSpiderWeb } from 'react-icons/gi';
+import { GoTrophy } from 'react-icons/go';
 import { IoListOutline } from 'react-icons/io5';
 import { LuShieldQuestion, LuSword } from 'react-icons/lu';
 import {
@@ -25,6 +26,7 @@ export type IconProps = IconBaseProps & {
     | 'player'
     | 'stairs'
     | 'treasure'
+    | 'trophy'
     | 'web';
 };
 
@@ -72,6 +74,8 @@ export function Icon({ className, type, ...props }: IconProps) {
           {...props}
         />
       );
+    case 'trophy':
+      return <GoTrophy className={cn('text-yellow-500')} {...props} />;
     default:
       return null;
   }

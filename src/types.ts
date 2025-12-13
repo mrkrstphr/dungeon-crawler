@@ -49,6 +49,19 @@ export type GameStats = {
   numberOfMoves: number;
 };
 
+export type Achievement = {
+  id: string;
+  name: string;
+  description: string;
+  conditions: {
+    floor?: number;
+    lifetimeMonstersDefeated?: number;
+    lifetimeCoins?: number;
+    levelsNoDamage?: number;
+    levels100percent?: number;
+  };
+};
+
 export type Settings = {
   instantRoll: boolean;
   moveAnyDirection: boolean;
@@ -80,6 +93,7 @@ export type GameState = {
   version: string;
   floorStats: FloorStats;
   gameStats: GameStats;
-  badgesEarned: string[];
+  achievementsEarned: Achievement['id'][];
+  recentAchievements?: Achievement['id'][];
   settings: Settings;
 };
