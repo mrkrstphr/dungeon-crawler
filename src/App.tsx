@@ -47,13 +47,7 @@ function App() {
         </Button>
       </div>
 
-      <div className="mb-3">Floor {gameState.floor}</div>
-
-      <Hud
-        coins={gameState.coins}
-        health={gameState.health}
-        moves={gameState.floorStats.numberOfMoves}
-      />
+      <Hud />
 
       <div className="items-center flex flex-col gap-px mb-8">
         {menuOpen ? (
