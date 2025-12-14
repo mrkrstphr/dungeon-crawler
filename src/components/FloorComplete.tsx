@@ -1,8 +1,11 @@
 import confetti from 'canvas-confetti';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useDescendAction } from '../hooks/useDescendAction';
 import { useFloorStats } from '../hooks/useFloorStats';
+import { useRecentAchievements } from '../hooks/useRecentAchievements';
 import { classNames } from '../lib/classNames';
+import type { Achievement as AchievementType } from '../types';
+import { Achievement } from './Achievement';
 import { Button } from './Button';
 import { Icon, type IconProps } from './Icon';
 import { WalledFrame } from './WalledFrame';
@@ -33,7 +36,37 @@ const FloorStat = ({
   </div>
 );
 
-export function FloorComplete() {
+function RecentAchievements({
+  achievements,
+  onClose,
+}: {
+  achievements: AchievementType[];
+  onClose: () => void;
+}) {
+  return (
+    <WalledFrame className="p-4 flex flex-col items-center justify-center gap-4 text-center">
+      <h2 className="text-2xl font-bold mb-2">New Achievement Earned!</h2>
+      <p>
+        Your hard work has paid off! You've earned the following achievements:
+      </p>
+
+      <div className="text-left flex flex-col gap-2 w-full">
+        {achievements.map((achievement) => (
+          <Achievement
+            key={`recent-achievement-${achievement.id}`}
+            achievement={achievement}
+          />
+        ))}
+      </div>
+
+      <Button type="button" onClick={onClose}>
+        Continue
+      </Button>
+    </WalledFrame>
+  );
+}
+
+function FloorCompleteInfo() {
   const descend = useDescendAction();
   const { coinsCollected, monstersDefeated, treasuresOpened } = useFloorStats();
 
@@ -81,4 +114,22 @@ export function FloorComplete() {
       </Button>
     </WalledFrame>
   );
+}
+
+export function FloorComplete() {
+  const recentAchievements = useRecentAchievements();
+  const [recentAchievementsOpen, setRecentAchievementsOpen] = useState(
+    recentAchievements.length > 0,
+  );
+
+  if (recentAchievementsOpen) {
+    return (
+      <RecentAchievements
+        achievements={recentAchievements}
+        onClose={() => setRecentAchievementsOpen(false)}
+      />
+    );
+  }
+
+  return <FloorCompleteInfo />;
 }
