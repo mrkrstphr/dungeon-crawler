@@ -17,6 +17,7 @@ export type Map = TileType[][];
 
 export type GameAction =
   | { type: 'BATTLE_RESULT'; roll: number }
+  | { type: 'CLEAR_ACHIEVEMENTS' }
   | { type: 'COLLECT_TREASURE' }
   | { type: 'DESCEND' }
   | { type: 'FINALIZE_ROUND' }

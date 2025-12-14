@@ -1,13 +1,48 @@
+import { useState } from 'react';
 import { IoMdArrowBack } from 'react-icons/io';
+import { useClearAchievementsAction } from '../hooks/actions/useClearAchievementsAction';
 import { useSettings } from '../hooks/useSettings';
 import { useUpdateSettingsAction } from '../hooks/useUpdateSettingsAction';
 import type { Settings } from '../types';
 import { Button } from './Button';
+import { ConfirmDialog } from './ConfirmDialog';
 import { WalledFrame } from './WalledFrame';
+
+type ToggleSettingProps = {
+  name: string;
+  description: string;
+  label: string;
+  onToggle: () => void;
+};
+
+const ToggleSetting = ({
+  name,
+  description,
+  label,
+  onToggle,
+}: ToggleSettingProps) => {
+  return (
+    <div className="flex items-start gap-4">
+      <div className="flex-1 text-left">
+        <label htmlFor="instant-roll" className="text-lg">
+          {name}
+        </label>
+        <p className="text-sm text-stone-500 dark:text-stone-400">
+          {description}
+        </p>
+      </div>
+      <Button size="sm" onClick={onToggle}>
+        {label}
+      </Button>
+    </div>
+  );
+};
 
 export function Settings({ onClose }: { onClose?: () => void }) {
   const settings = useSettings();
   const updateSettings = useUpdateSettingsAction();
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  const clearAchievements = useClearAchievementsAction();
 
   const handleSettingsChange = (key: keyof typeof settings) => () => {
     const newSettings = {
@@ -28,8 +63,23 @@ export function Settings({ onClose }: { onClose?: () => void }) {
     updateSettings(newSettings);
   };
 
+  const toggleConfirmClearAchievements = () =>
+    setConfirmClearOpen((curr) => !curr);
+  const handleConfirmClearAchievements = () => {
+    clearAchievements();
+    setConfirmClearOpen(false);
+  };
+
   return (
     <WalledFrame className="p-4">
+      <ConfirmDialog
+        open={confirmClearOpen}
+        onCancel={toggleConfirmClearAchievements}
+        onConfirm={handleConfirmClearAchievements}
+        title="Clear earned achievements?"
+        message="This will restart all progress and allow you to earn them all over again."
+      />
+
       <div className="flex items-center gap-2 mb-4">
         <div className="">
           <Button type="button" size="sm" onClick={onClose}>
@@ -41,45 +91,30 @@ export function Settings({ onClose }: { onClose?: () => void }) {
       </div>
 
       <div className="mt-4 flex flex-col gap-4">
-        <div className="flex items-start gap-4">
-          <div className="flex-1 text-left">
-            <label htmlFor="instant-roll" className="text-lg">
-              Instant Roll
-            </label>
-            <p className="text-sm text-stone-500 dark:text-stone-400">
-              Skips rolling animation for faster rolls.
-            </p>
-          </div>
-          <Button size="sm" onClick={handleSettingsChange('instantRoll')}>
-            {settings.instantRoll ? 'On' : 'Off'}
-          </Button>
-        </div>
+        <ToggleSetting
+          name="Instant Roll"
+          description="Skips rolling animation for faster rolls."
+          label={settings.instantRoll ? 'On' : 'Off'}
+          onToggle={handleSettingsChange('instantRoll')}
+        />
 
-        <div className="flex items-center gap-4">
-          <div className="flex-1 text-left">
-            <label htmlFor="instant-roll" className="text-lg">
-              Movement Speed
-            </label>
-            <p className="text-sm text-stone-500 dark:text-stone-400">
-              How fast should our hero move to their destination?
-            </p>
-          </div>
-          <Button size="sm" onClick={handleSpeedChange}>
-            {settings.movementSpeed}x
-          </Button>
-        </div>
+        <ToggleSetting
+          name="Movement Speed"
+          description="How fast should our hero move to their destination?"
+          label={`${settings.movementSpeed}x`}
+          onToggle={handleSpeedChange}
+        />
 
-        <div className="flex items-center gap-4">
-          <div className="flex-1 text-left">
-            <label htmlFor="instant-roll" className="text-lg">
-              Move in Any Direction
-            </label>
-            <p className="text-sm text-stone-500 dark:text-stone-400">
-              Removes directional constraints for odd/even rolling.
-            </p>
-          </div>
-          <Button size="sm" onClick={handleSettingsChange('moveAnyDirection')}>
-            {settings.moveAnyDirection ? 'On' : 'Off'}
+        <ToggleSetting
+          name="Move in Any Direction"
+          description="Removes directional constraints for odd/even rolling."
+          label={settings.moveAnyDirection ? 'On' : 'Off'}
+          onToggle={handleSettingsChange('moveAnyDirection')}
+        />
+
+        <div className="flex gap-4 justify-center mt-4">
+          <Button type="button" onClick={toggleConfirmClearAchievements}>
+            Clear Achievements
           </Button>
         </div>
       </div>

@@ -1,5 +1,6 @@
 import type { GameAction, GameState } from '../types';
 import { battleResultHandler } from './handlers/battleResult';
+import { clearAchievementsHandler } from './handlers/clearAchievements';
 import { collectTreasureHandler } from './handlers/collectTreasure';
 import { descendHandler } from './handlers/descend';
 import { endBattleHandler } from './handlers/endBattle';
@@ -17,6 +18,7 @@ const actionTypeHandlerMap: Partial<
   Record<GameAction['type'], GenericHandler>
 > = {
   BATTLE_RESULT: battleResultHandler as GenericHandler,
+  CLEAR_ACHIEVEMENTS: clearAchievementsHandler as GenericHandler,
   COLLECT_TREASURE: collectTreasureHandler as GenericHandler,
   DESCEND: descendHandler as GenericHandler,
   END_BATTLE: endBattleHandler as GenericHandler,
