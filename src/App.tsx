@@ -11,9 +11,9 @@ import { Menu } from './components/Menu';
 import { Messages } from './components/Messages';
 import { RollableDie } from './components/RollableDie';
 import { TreasureMode } from './components/TreasureMode';
+import { useRollDie } from './hooks/actions/useRollDieAction';
 import { useGameState } from './hooks/useGameState';
 import { useMoveAdvancer } from './hooks/useMoveAdvancer';
-import { useRollDie } from './hooks/useRollDieAction';
 
 const battleModes = ['battle', 'battleResult'];
 const treasureModes = ['treasure', 'treasureResult'];

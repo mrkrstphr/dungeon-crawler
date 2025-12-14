@@ -1,7 +1,7 @@
+import { useStartMoveAction } from '../hooks/actions/useStartMoveAction';
 import { useMode } from '../hooks/useMode';
 import { useRoll } from '../hooks/useRoll';
 import { useSettings } from '../hooks/useSettings';
-import { useStartMoveAction } from '../hooks/useStartMoveAction';
 import { classNames } from '../lib/classNames';
 import { computeAllowedMoves } from '../lib/computeAllowedMoves';
 import { isWall } from '../lib/map';

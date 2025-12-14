@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useBattleResultAction } from '../hooks/useBattleResultAction';
-import { useEndBattleAction } from '../hooks/useEndBattleAction';
+import { useBattleResultAction } from '../hooks/actions/useBattleResultAction';
+import { useEndBattleAction } from '../hooks/actions/useEndBattleAction';
 import { useMode } from '../hooks/useMode';
 import { useRoll } from '../hooks/useRoll';
 import { useSettings } from '../hooks/useSettings';

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { IoMdArrowBack } from 'react-icons/io';
 import { version } from '../../package.json';
-import { useNewGame } from '../hooks/useNewGameAction';
+import { useNewGame } from '../hooks/actions/useNewGameAction';
 import { Achievements } from './Achievements';
 import { Button } from './Button';
 import { ConfirmDialog } from './ConfirmDialog';

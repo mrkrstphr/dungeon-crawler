@@ -1,6 +1,6 @@
 import confetti from 'canvas-confetti';
 import { useEffect, useState } from 'react';
-import { useDescendAction } from '../hooks/useDescendAction';
+import { useDescendAction } from '../hooks/actions/useDescendAction';
 import { useFloorStats } from '../hooks/useFloorStats';
 import { useRecentAchievements } from '../hooks/useRecentAchievements';
 import { classNames } from '../lib/classNames';

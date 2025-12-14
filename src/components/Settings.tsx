@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { IoMdArrowBack } from 'react-icons/io';
 import { useClearAchievementsAction } from '../hooks/actions/useClearAchievementsAction';
+import { useUpdateSettingsAction } from '../hooks/actions/useUpdateSettingsAction';
 import { useSettings } from '../hooks/useSettings';
-import { useUpdateSettingsAction } from '../hooks/useUpdateSettingsAction';
 import type { Settings } from '../types';
 import { Button } from './Button';
 import { ConfirmDialog } from './ConfirmDialog';

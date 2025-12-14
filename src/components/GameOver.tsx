@@ -1,4 +1,4 @@
-import { useNewGame } from '../hooks/useNewGameAction';
+import { useNewGame } from '../hooks/actions/useNewGameAction';
 import { Button } from './Button';
 import { Icon } from './Icon';
 import { WalledFrame } from './WalledFrame';

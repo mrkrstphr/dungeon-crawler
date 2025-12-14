@@ -1,5 +1,5 @@
-import { useDungeonContext } from '../DungeonContext';
-import type { Settings } from '../types';
+import { useDungeonContext } from '../../DungeonContext';
+import type { Settings } from '../../types';
 
 export function useUpdateSettingsAction() {
   const { dispatch } = useDungeonContext();

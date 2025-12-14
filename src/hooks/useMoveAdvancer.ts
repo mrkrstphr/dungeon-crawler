@@ -1,8 +1,8 @@
 import { useEffect } from 'react';
-import { useFinalizeRound } from './useFinalizeRoundAction';
+import { useFinalizeRound } from './actions/useFinalizeRoundAction';
+import { useUpdateMoveAction } from './actions/useUpdateMoveAction';
 import { useMode } from './useMode';
 import { useSettings } from './useSettings';
-import { useUpdateMoveAction } from './useUpdateMoveAction';
 
 export function useMoveAdvancer() {
   const mode = useMode();

@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { useCollectTreasureAction } from '../hooks/useCollectTreasureAction';
+import { useCollectTreasureAction } from '../hooks/actions/useCollectTreasureAction';
+import { useTreasureResultAction } from '../hooks/actions/useTreasureResultAction';
 import { useMode } from '../hooks/useMode';
 import { useRoll } from '../hooks/useRoll';
 import { useSettings } from '../hooks/useSettings';
-import { useTreasureResultAction } from '../hooks/useTreasureResultAction';
 import { treasureRollPrize } from '../lib/treasureRollPrize';
 import { Icon } from './Icon';
 import { RollableDie } from './RollableDie';

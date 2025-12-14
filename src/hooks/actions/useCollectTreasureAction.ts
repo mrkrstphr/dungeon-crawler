@@ -1,4 +1,4 @@
-import { useDungeonContext } from '../DungeonContext';
+import { useDungeonContext } from '../../DungeonContext';
 
 export function useCollectTreasureAction() {
   const { dispatch } = useDungeonContext();
