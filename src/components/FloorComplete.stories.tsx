@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import { DungeonProvider } from '../DungeonProvider';
-import { ConfirmNewGame } from './ConfirmNewGame';
 import { FloorComplete } from './FloorComplete';
 
 const meta = {
@@ -17,7 +16,7 @@ const meta = {
     onCancel: fn(),
     onConfirm: fn(),
   },
-} satisfies Meta<typeof ConfirmNewGame>;
+} satisfies Meta<typeof FloorComplete>;
 
 export default meta;
 

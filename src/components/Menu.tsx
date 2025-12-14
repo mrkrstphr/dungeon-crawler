@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { IoMdArrowBack } from 'react-icons/io';
 import { version } from '../../package.json';
+import { useNewGame } from '../hooks/useNewGameAction';
 import { Achievements } from './Achievements';
 import { Button } from './Button';
-import { ConfirmNewGame } from './ConfirmNewGame';
+import { ConfirmDialog } from './ConfirmDialog';
 import { Debug } from './Debug';
 import { Settings } from './Settings';
 import { WalledFrame } from './WalledFrame';
@@ -69,7 +70,12 @@ export function Menu({ onClose }: MenuProps) {
   const [debugOpen, setDebugOpen] = useState(false);
   const [confirmNewGameOpen, setConfirmNewGameOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const newGame = useNewGame();
 
+  const handleConfirmNewGameClick = () => {
+    newGame();
+    onClose?.();
+  };
   const handleToggleAchievements = () => setAchievementsOpen(!achievementsOpen);
   const handleOnNewGameClick = () => setConfirmNewGameOpen(true);
   const handleToggleDebug = () => setDebugOpen(!debugOpen);
@@ -81,16 +87,17 @@ export function Menu({ onClose }: MenuProps) {
     <Settings onClose={() => setSettingsOpen(false)} />
   ) : (
     <WalledFrame className="p-4">
+      <ConfirmDialog
+        title="Start a New Game?"
+        message="Are you sure you want to abandon our hero in the depths of the dungeon
+        and start a new game? No judgement here."
+        onConfirm={handleConfirmNewGameClick}
+        onCancel={() => setConfirmNewGameOpen(false)}
+        open={confirmNewGameOpen}
+      />
+
       {debugOpen ? (
         <Debug onClose={handleToggleDebug} />
-      ) : confirmNewGameOpen ? (
-        <ConfirmNewGame
-          onCancel={() => setConfirmNewGameOpen(false)}
-          onConfirm={() => {
-            setConfirmNewGameOpen(false);
-            onClose?.();
-          }}
-        />
       ) : (
         <MainMenu
           onAchievementsClick={handleToggleAchievements}

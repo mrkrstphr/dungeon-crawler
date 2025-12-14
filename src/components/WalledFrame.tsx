@@ -23,7 +23,7 @@ export function WalledFrame({
   const classes = ['w-76 md:w-92', className].filter(Boolean).join(' ');
 
   return (
-    <div className="max-w-84 md:max-w-100">
+    <div className="max-w-84 md:max-w-100 relative">
       <div className="flex flex-col items-center justify-center gap-px h-full">
         <div className="flex items-center gap-px">
           {topRow.map((wallType, index) => (
