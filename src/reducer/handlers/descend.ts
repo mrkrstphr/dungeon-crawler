@@ -13,7 +13,6 @@ export function descendHandler(state: GameState): GameState {
     map: nextMap,
     floor: state.floor + 1,
     currentPosition: playerPos,
-    positions: [playerPos],
     messages: [
       `Welcome to floor ${state.floor + 1}. Click the die to roll.`,
       ...state.messages,

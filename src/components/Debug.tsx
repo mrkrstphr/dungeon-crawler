@@ -20,11 +20,7 @@ export function Debug({ onClose }: { onClose?: () => void }) {
 
       <div className="text-left h-96 overflow-auto border-t border-stone-300 dark:border-stone-700 pt-4">
         <pre className="text-sm">
-          {JSON.stringify(
-            omit(['map', 'messages', 'positions'], gameState),
-            null,
-            2,
-          )}
+          {JSON.stringify(omit(['map', 'messages'], gameState), null, 2)}
         </pre>
       </div>
     </div>

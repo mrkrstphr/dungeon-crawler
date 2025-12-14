@@ -58,7 +58,6 @@ export const createNewGame = (
     health: 20,
     coins: 0,
     currentPosition: playerPosition,
-    positions: [playerPosition],
     messages: ['Welcome to the Dungeon! Click the die to roll.'],
     floorStats: calculateFloorStats(map),
     gameStats: {

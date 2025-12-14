@@ -70,27 +70,28 @@ export type Settings = {
   movementSpeed: 1 | 2 | 3;
 };
 
+export type GameMode =
+  | 'battle'
+  | 'battleResult'
+  | 'claimTreasure'
+  | 'floorComplete'
+  | 'gameOver'
+  | 'moving'
+  | 'movementComplete'
+  | 'roll'
+  | 'selectMove'
+  | 'shop'
+  | 'treasure'
+  | 'treasureResult';
+
 export type GameState = {
   floor: number;
-  mode:
-    | 'battle'
-    | 'battleResult'
-    | 'claimTreasure'
-    | 'floorComplete'
-    | 'gameOver'
-    | 'moving'
-    | 'movementComplete'
-    | 'roll'
-    | 'selectMove'
-    | 'shop'
-    | 'treasure'
-    | 'treasureResult';
+  mode: GameMode;
   map: Map;
   health: number;
   coins: number;
   currentPosition: [number, number];
   moveTo?: [number, number];
-  positions: [number, number][];
   roll?: number;
   messages: string[];
   version: string;

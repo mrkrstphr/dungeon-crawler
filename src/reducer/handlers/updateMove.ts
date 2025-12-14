@@ -73,7 +73,6 @@ export function updateMoveHandler(state: GameState): GameState {
   return {
     ...state,
     mode: nextMode,
-    positions: [...state.positions, [nextX, nextY]],
     currentPosition: [nextX, nextY],
     // TODO: should coins be constant or random? map assigned?
     coins: tile === Tiles.COIN ? state.coins + 3 : state.coins,
