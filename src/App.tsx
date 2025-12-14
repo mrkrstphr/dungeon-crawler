@@ -7,6 +7,7 @@ import { GameMap } from './components/GameMap';
 import { GameOver } from './components/GameOver';
 import { Hud } from './components/Hud';
 import { Icon } from './components/Icon';
+import { InventoryBar } from './components/InventoryBar';
 import { Menu } from './components/Menu';
 import { Messages } from './components/Messages';
 import { RollableDie } from './components/RollableDie';
@@ -65,10 +66,13 @@ function App() {
         ) : (
           <>
             <GameMap
-              className="mb-4"
+              className="mb-2"
               playerPosition={gameState.currentPosition}
               map={gameState.map}
             />
+
+            <InventoryBar />
+
             <div className="mb-4 text-sm text-stone-500 dark:text-stone-400">
               <span>{head(gameState.messages)}</span>
             </div>

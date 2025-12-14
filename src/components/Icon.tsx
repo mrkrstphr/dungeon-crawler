@@ -1,5 +1,10 @@
 import type { IconBaseProps } from 'react-icons';
-import { FaAward, FaRegHeart, FaSpaghettiMonsterFlying } from 'react-icons/fa6';
+import {
+  FaAward,
+  FaHeartCirclePlus,
+  FaRegHeart,
+  FaSpaghettiMonsterFlying,
+} from 'react-icons/fa6';
 import { GiSpiderWeb } from 'react-icons/gi';
 import { GoTrophy } from 'react-icons/go';
 import { IoListOutline } from 'react-icons/io5';
@@ -20,6 +25,7 @@ export type IconProps = IconBaseProps & {
     | 'confirm'
     | 'dead'
     | 'heart'
+    | 'heart-plus'
     | 'menu'
     | 'messages'
     | 'monster'
@@ -44,6 +50,8 @@ export function Icon({ className, type, ...props }: IconProps) {
       return <PiSmileyXEyes className={cn('fill-stone-500')} {...props} />;
     case 'heart':
       return <FaRegHeart className={cn('fill-red-500')} {...props} />;
+    case 'heart-plus':
+      return <FaHeartCirclePlus className={cn('fill-red-500')} {...props} />;
     case 'monster':
       return (
         <FaSpaghettiMonsterFlying className={cn('fill-green-500')} {...props} />

@@ -70,6 +70,14 @@ export function updateMoveHandler(state: GameState): GameState {
   const nextMode =
     isMovementComplete || endOfRoad ? 'movementComplete' : 'moving';
 
+  // TODO: handle this better...
+  const nextInventory =
+    state.inventory.length === state.inventorySize
+      ? state.inventory
+      : tile === Tiles.HEALTH && state.health >= maxHealth
+      ? [...state.inventory, 'heart' as const]
+      : state.inventory;
+
   return {
     ...state,
     mode: nextMode,
@@ -81,6 +89,7 @@ export function updateMoveHandler(state: GameState): GameState {
       tile === Tiles.HEALTH
         ? Math.min(state.health + 5, maxHealth)
         : state.health,
+    inventory: nextInventory,
     map: newMap,
     messages: [
       ...getNewMessagesForTurn(tile, isMovementComplete),

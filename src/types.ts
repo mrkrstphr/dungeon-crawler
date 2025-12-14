@@ -1,3 +1,5 @@
+import type { IconProps } from './components/Icon';
+
 export const Tiles = {
   EMPTY: '0',
   WALL_1: '1',
@@ -64,6 +66,18 @@ export type Achievement = {
   };
 };
 
+export type InventoryItemTypes = 'heart';
+
+export type InventoryItem = {
+  id: InventoryItemTypes;
+  name: string;
+  description: string;
+  icon: IconProps['type'];
+  // TODO: usage information
+};
+
+export type Inventory = InventoryItem['id'][];
+
 export type Settings = {
   instantRoll: boolean;
   moveAnyDirection: boolean;
@@ -97,6 +111,8 @@ export type GameState = {
   version: string;
   floorStats: FloorStats;
   gameStats: GameStats;
+  inventory: Inventory;
+  inventorySize: number;
   achievementsEarned: Achievement['id'][];
   recentAchievements?: Achievement['id'][];
   settings: Settings;

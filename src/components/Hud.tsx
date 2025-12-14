@@ -1,4 +1,5 @@
 import { useGameState } from '../hooks/useGameState';
+import { DividerHeader } from './DividerHeader';
 
 export function Hud() {
   const {
@@ -39,14 +40,7 @@ export function Hud() {
         </div>
       </div>
 
-      <div className="text-sm mb-2 relative flex items-center justify-center">
-        <div className="absolute inset-0 flex items-center">
-          <div className="w-full border-t border-stone-500"></div>
-        </div>
-        <span className="relative bg-white dark:bg-stone-950 px-2">
-          Floor {floor}
-        </span>
-      </div>
+      <DividerHeader title={`Floor ${floor}`} />
     </>
   );
 }

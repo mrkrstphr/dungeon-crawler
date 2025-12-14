@@ -2,13 +2,22 @@ import { version } from '../package.json';
 import { GRID_HEIGHT, GRID_WIDTH } from './constants';
 import { generateMap } from './lib/generateMap';
 import { calculateFloorStats, findPlayer } from './lib/map';
-import type { Achievement, GameState, Settings } from './types';
+import type { Achievement, GameState, InventoryItem, Settings } from './types';
 
 export const defaultSettings: Settings = {
   instantRoll: false,
   moveAnyDirection: false,
   movementSpeed: 1,
 };
+
+export const availableInventoryItems: InventoryItem[] = [
+  {
+    id: 'heart',
+    name: 'Heart',
+    description: 'Restores up to 5 health points when used',
+    icon: 'heart-plus',
+  },
+];
 
 export const availableAchievements = [
   {
@@ -69,6 +78,8 @@ export const createNewGame = (
       numberOfRolls: 0,
       numberOfMoves: 0,
     },
+    inventory: [],
+    inventorySize: 8,
     settings,
     achievementsEarned,
     recentAchievements: [],
