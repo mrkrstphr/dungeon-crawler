@@ -1,3 +1,4 @@
+import { isNil } from 'ramda';
 import { availableAchievements } from '../state';
 import type { Achievement, GameState } from '../types';
 
@@ -18,8 +19,9 @@ export function awardAchievements(state: GameState): Achievement['id'][] {
 
       if (achievement.conditions.lifetimeMonstersDefeated !== undefined) {
         if (
+          isNil(state.gameStats.lifetimeMonstersDefeated) ||
           state.gameStats.lifetimeMonstersDefeated <
-          achievement.conditions.lifetimeMonstersDefeated
+            achievement.conditions.lifetimeMonstersDefeated
         ) {
           return false;
         }
@@ -27,6 +29,7 @@ export function awardAchievements(state: GameState): Achievement['id'][] {
 
       if (achievement.conditions.lifetimeCoins !== undefined) {
         if (
+          isNil(state.gameStats.lifetimeCoins) ||
           state.gameStats.lifetimeCoins < achievement.conditions.lifetimeCoins
         ) {
           return false;
@@ -35,6 +38,7 @@ export function awardAchievements(state: GameState): Achievement['id'][] {
 
       if (achievement.conditions.floorsNoDamage !== undefined) {
         if (
+          isNil(state.gameStats.floorsNoDamage) ||
           state.gameStats.floorsNoDamage < achievement.conditions.floorsNoDamage
         ) {
           return false;
@@ -43,8 +47,9 @@ export function awardAchievements(state: GameState): Achievement['id'][] {
 
       if (achievement.conditions.floors100percent !== undefined) {
         if (
+          isNil(state.gameStats.floors100percent) ||
           state.gameStats.floors100percent <
-          achievement.conditions.floors100percent
+            achievement.conditions.floors100percent
         ) {
           return false;
         }

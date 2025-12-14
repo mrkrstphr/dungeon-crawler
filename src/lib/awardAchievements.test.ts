@@ -104,6 +104,18 @@ describe('awardAchievements', () => {
       };
       expect(awardAchievements(state)).toEqual([]);
     });
+
+    it('should not award coin based achievements when the data is not in state', () => {
+      const state: GameState = {
+        ...minimalState,
+        gameStats: {
+          ...minimalState.gameStats,
+          // @ts-expect-error testing missing data
+          lifetimeCoins: undefined,
+        },
+      };
+      expect(awardAchievements(state)).toEqual([]);
+    });
   });
 
   describe('monsters', () => {
@@ -148,6 +160,18 @@ describe('awardAchievements', () => {
           lifetimeMonstersDefeated: 12,
         },
         achievementsEarned: ['MS1'],
+      };
+      expect(awardAchievements(state)).toEqual([]);
+    });
+
+    it('should not award monster based achievements when the data is not in state', () => {
+      const state: GameState = {
+        ...minimalState,
+        gameStats: {
+          ...minimalState.gameStats,
+          // @ts-expect-error testing missing data
+          lifetimeMonstersDefeated: undefined,
+        },
       };
       expect(awardAchievements(state)).toEqual([]);
     });
@@ -198,6 +222,18 @@ describe('awardAchievements', () => {
       };
       expect(awardAchievements(state)).toEqual([]);
     });
+
+    it('should not award no damage achievements when the data is not in state', () => {
+      const state: GameState = {
+        ...minimalState,
+        gameStats: {
+          ...minimalState.gameStats,
+          // @ts-expect-error testing missing data
+          floorsNoDamage: undefined,
+        },
+      };
+      expect(awardAchievements(state)).toEqual([]);
+    });
   });
 
   describe('100 percent', () => {
@@ -242,6 +278,18 @@ describe('awardAchievements', () => {
           floors100percent: 4,
         },
         achievementsEarned: ['PERF1'],
+      };
+      expect(awardAchievements(state)).toEqual([]);
+    });
+
+    it('should not award not 100 percent achievements when the data is not in state', () => {
+      const state: GameState = {
+        ...minimalState,
+        gameStats: {
+          ...minimalState.gameStats,
+          // @ts-expect-error testing missing data
+          floors100percent: undefined,
+        },
       };
       expect(awardAchievements(state)).toEqual([]);
     });
