@@ -16,80 +16,103 @@ import { useRollDie } from './hooks/actions/useRollDieAction';
 import { useGameState } from './hooks/useGameState';
 import { useMoveAdvancer } from './hooks/useMoveAdvancer';
 
-const battleModes = ['battle', 'battleResult'];
+const battleModes   = ['battle', 'battleResult'];
 const treasureModes = ['treasure', 'treasureResult'];
 
 function App() {
   const [messagesOpen, setMessagesOpen] = useState(false);
+  const [menuOpen,     setMenuOpen]     = useState(false);
   const gameState = useGameState();
-  const rollDie = useRollDie();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const rollDie   = useRollDie();
 
-  const toggleMenuOpen = () => {
+  const toggleMenu = () => {
     setMenuOpen(!menuOpen);
     if (messagesOpen) setMessagesOpen(false);
   };
-  const toggleMessagesOpen = () => {
+  const toggleMessages = () => {
     setMessagesOpen(!messagesOpen);
     if (menuOpen) setMenuOpen(false);
   };
 
   useMoveAdvancer();
 
+  const isOverlay =
+    menuOpen ||
+    messagesOpen ||
+    gameState.mode === 'gameOver' ||
+    gameState.mode === 'floorComplete' ||
+    battleModes.includes(gameState.mode) ||
+    treasureModes.includes(gameState.mode);
+
   return (
-    <div className="text-center w-84 md:w-100 max-w-84 md:max-w-100 mx-auto">
-      <div className="flex items-center gap-6 justify-center my-4 w-full">
-        <Button type="button" size="sm" onClick={toggleMessagesOpen}>
-          <Icon type="messages" className="size-6" />
+    <div className="flex flex-col w-screen h-screen overflow-hidden bg-stone-950 text-stone-100">
+
+      {/* ── Top bar ─────────────────────────────────────────────────────── */}
+      <header className="flex items-center gap-4 px-4 py-2 bg-stone-900 border-b border-stone-800 shrink-0 z-10">
+        <Button type="button" size="sm" onClick={toggleMessages}>
+          <Icon type="messages" className="size-5" />
         </Button>
-        <h1 className="text-2xl flex-1">Dungeon Crawler</h1>
-        <Button type="button" size="sm" onClick={toggleMenuOpen}>
-          <Icon type="menu" className="size-6" />
+        <h1 className="text-lg font-bold tracking-widest uppercase flex-1 text-center">
+          Dungeon Crawler
+        </h1>
+        <Button type="button" size="sm" onClick={toggleMenu}>
+          <Icon type="menu" className="size-5" />
         </Button>
+      </header>
+
+      {/* ── HUD strip ───────────────────────────────────────────────────── */}
+      <div className="shrink-0 px-4 py-1 bg-stone-900/80 border-b border-stone-800">
+        <Hud />
       </div>
 
-      <Hud />
+      {/* ── Main content area ───────────────────────────────────────────── */}
+      <main className="flex-1 relative overflow-hidden">
 
-      <div className="items-center flex flex-col gap-px mb-8">
-        {menuOpen ? (
-          <Menu onClose={toggleMenuOpen} />
-        ) : messagesOpen ? (
-          <Messages onClose={toggleMessagesOpen} />
-        ) : gameState.mode === 'gameOver' ? (
-          <GameOver />
-        ) : gameState.mode === 'floorComplete' ? (
-          <FloorComplete />
-        ) : battleModes.includes(gameState.mode) ? (
-          <BattleMode />
-        ) : treasureModes.includes(gameState.mode) ? (
-          <TreasureMode />
-        ) : (
-          <>
-            <GameMap
-              className="mb-2"
-              playerPosition={gameState.currentPosition}
-              map={gameState.map}
-            />
+        {/* Map always rendered underneath */}
+        <GameMap
+          map={gameState.map}
+          playerPosition={gameState.currentPosition}
+        />
 
-            <InventoryBar />
-
-            <div className="mb-4 text-sm text-stone-500 dark:text-stone-400">
-              <span>{head(gameState.messages)}</span>
+        {/* Overlay panels */}
+        {isOverlay && (
+          <div className="absolute inset-0 flex items-center justify-center bg-black/70 z-20">
+            <div className="w-full max-w-md px-4">
+              {menuOpen ? (
+                <Menu onClose={toggleMenu} />
+              ) : messagesOpen ? (
+                <Messages onClose={toggleMessages} />
+              ) : gameState.mode === 'gameOver' ? (
+                <GameOver />
+              ) : gameState.mode === 'floorComplete' ? (
+                <FloorComplete />
+              ) : battleModes.includes(gameState.mode) ? (
+                <BattleMode />
+              ) : (
+                <TreasureMode />
+              )}
             </div>
-
-            <div className="flex flex-col gap-3 items-center justify-center">
-              <RollableDie
-                enabled={gameState.mode === 'roll'}
-                instantRoll={gameState.settings.instantRoll}
-                value={gameState.roll ?? 1}
-                onValueChange={(roll) => {
-                  rollDie(roll);
-                }}
-              />
-            </div>
-          </>
+          </div>
         )}
-      </div>
+      </main>
+
+      {/* ── Bottom action bar ───────────────────────────────────────────── */}
+      {!isOverlay && (
+        <footer className="shrink-0 flex flex-col items-center gap-2 px-4 py-3 bg-stone-900 border-t border-stone-800 z-10">
+          <InventoryBar />
+
+          <div className="text-xs text-stone-500 min-h-4">
+            <span>{head(gameState.messages)}</span>
+          </div>
+
+          <RollableDie
+            enabled={gameState.mode === 'roll'}
+            instantRoll={gameState.settings.instantRoll}
+            value={gameState.roll ?? 1}
+            onValueChange={(roll) => rollDie(roll)}
+          />
+        </footer>
+      )}
     </div>
   );
 }

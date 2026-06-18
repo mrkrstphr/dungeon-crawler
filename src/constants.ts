@@ -1,2 +1,2 @@
-export const GRID_WIDTH = 16;
-export const GRID_HEIGHT = 20;
+export const GRID_WIDTH = 80;
+export const GRID_HEIGHT = 50;

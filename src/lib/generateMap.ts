@@ -1,66 +1,145 @@
 import { curry, pipe } from 'ramda';
 import { Tiles, type Map, type TileType } from '../types';
-import { findCell, isWall, mapHeight, mapWidth, randomWallType } from './map';
+import { findCell, mapHeight, mapWidth, randomWallType } from './map';
 import { randomInt } from './randomInt';
 
-const MAX_PLACEMENT_ATTEMPTS = 100;
+const MAX_PLACEMENT_ATTEMPTS = 200;
 
-// Helper functions
-const isInBounds = (
-  width: number,
-  height: number,
-  x: number,
-  y: number,
-  margin = 0,
-) => x >= margin && x < width - margin && y >= margin && y < height - margin;
+// ─── Geometry helpers ────────────────────────────────────────────────────────
 
 const manhattanDistance = (x1: number, y1: number, x2: number, y2: number) =>
   Math.abs(x1 - x2) + Math.abs(y1 - y2);
 
-// Wall building helpers
-const drawWallLine = (
-  map: Map,
-  start: number,
-  end: number,
-  fixed: number,
-  isHorizontal: boolean,
-) => {
-  for (let i = start; i <= end; i++) {
-    const [x, y] = isHorizontal ? [i, fixed] : [fixed, i];
-    map[y][x] = randomWallType();
-  }
-};
+interface Rect {
+  x: number; // left col (inclusive)
+  y: number; // top row (inclusive)
+  w: number; // width  (cols)
+  h: number; // height (rows)
+}
 
-const addGapsToWall = (
-  map: Map,
-  start: number,
-  end: number,
-  fixed: number,
-  isHorizontal: boolean,
-) => {
-  const numGaps = randomInt(1, 3);
-  for (let j = 0; j < numGaps; j++) {
-    const gapStart = randomInt(start + 1, end - 2);
-    const gapSize = randomInt(1, 3);
-    for (let k = 0; k < gapSize; k++) {
-      const pos = gapStart + k;
-      if (pos >= start && pos <= end) {
-        const [x, y] = isHorizontal ? [pos, fixed] : [fixed, pos];
-        map[y][x] = Tiles.EMPTY;
-      }
+const rectCenter = (r: Rect): [number, number] => [
+  Math.floor(r.x + r.w / 2),
+  Math.floor(r.y + r.h / 2),
+];
+
+const rectsOverlap = (a: Rect, b: Rect, margin = 2) =>
+  a.x - margin < b.x + b.w &&
+  a.x + a.w + margin > b.x &&
+  a.y - margin < b.y + b.h &&
+  a.y + a.h + margin > b.y;
+
+// ─── Base map ────────────────────────────────────────────────────────────────
+
+function createWallMap(width: number, height: number): Map {
+  return Array.from({ length: height }, () =>
+    Array.from({ length: width }, () => randomWallType()),
+  );
+}
+
+// ─── Room carving ────────────────────────────────────────────────────────────
+
+function carveRoom(map: Map, room: Rect): void {
+  for (let y = room.y; y < room.y + room.h; y++) {
+    for (let x = room.x; x < room.x + room.w; x++) {
+      map[y][x] = Tiles.EMPTY;
     }
   }
-};
+}
 
-/**
- * Places items on the map with spacing constraints
- * @param map - The current map state
- * @param itemChar - The character to place (e.g., 'M', 'H', 'C')
- * @param minCount - Minimum number of items to place
- * @param maxCount - Maximum number of items to place
- * @param minSpacing - Minimum Manhattan distance between items
- * @returns A new map with items placed
- */
+// ─── Hallway carving ─────────────────────────────────────────────────────────
+
+function carveHorizontal(map: Map, x1: number, x2: number, y: number): void {
+  const [minX, maxX] = x1 < x2 ? [x1, x2] : [x2, x1];
+  for (let x = minX; x <= maxX; x++) {
+    map[y][x] = Tiles.EMPTY;
+  }
+}
+
+function carveVertical(map: Map, y1: number, y2: number, x: number): void {
+  const [minY, maxY] = y1 < y2 ? [y1, y2] : [y2, y1];
+  for (let y = minY; y <= maxY; y++) {
+    map[y][x] = Tiles.EMPTY;
+  }
+}
+
+function connectRooms(map: Map, a: Rect, b: Rect): void {
+  const [ax, ay] = rectCenter(a);
+  const [bx, by] = rectCenter(b);
+
+  // Randomly choose between H-then-V or V-then-H
+  if (Math.random() < 0.5) {
+    carveHorizontal(map, ax, bx, ay);
+    carveVertical(map, ay, by, bx);
+  } else {
+    carveVertical(map, ay, by, ax);
+    carveHorizontal(map, ax, bx, by);
+  }
+}
+
+// ─── Room generation ─────────────────────────────────────────────────────────
+
+function generateRooms(
+  width: number,
+  height: number,
+  minRooms: number,
+  maxRooms: number,
+): Rect[] {
+  const rooms: Rect[] = [];
+  const targetCount = randomInt(minRooms, maxRooms);
+
+  for (let attempt = 0; attempt < 200; attempt++) {
+    if (rooms.length >= targetCount) break;
+
+    const w = randomInt(5, 12);
+    const h = randomInt(4, 9);
+    const x = randomInt(2, width - w - 2);
+    const y = randomInt(2, height - h - 2);
+    const room: Rect = { x, y, w, h };
+
+    if (!rooms.some((r) => rectsOverlap(r, room))) {
+      rooms.push(room);
+    }
+  }
+
+  return rooms;
+}
+
+// ─── Full map builder ────────────────────────────────────────────────────────
+
+function buildDungeon(width: number, height: number): Map {
+  const map = createWallMap(width, height);
+
+  // Main rooms (6–10) — all connected
+  const mainRooms = generateRooms(width, height, 6, 10);
+  mainRooms.forEach((r) => carveRoom(map, r));
+
+  // Connect rooms in order (like a spanning tree)
+  for (let i = 1; i < mainRooms.length; i++) {
+    connectRooms(map, mainRooms[i - 1], mainRooms[i]);
+  }
+
+  // Also connect a few random pairs for loops
+  const extraConnections = randomInt(1, 3);
+  for (let i = 0; i < extraConnections; i++) {
+    const a = mainRooms[randomInt(0, mainRooms.length - 1)];
+    const b = mainRooms[randomInt(0, mainRooms.length - 1)];
+    if (a !== b) connectRooms(map, a, b);
+  }
+
+  // Hidden rooms (2–4) — carved but NOT connected by hallways
+  const hiddenRooms = generateRooms(width, height, 2, 4);
+  hiddenRooms.forEach((r) => {
+    // Only carve if it doesn't overlap main rooms
+    if (!mainRooms.some((mr) => rectsOverlap(mr, r, 1))) {
+      carveRoom(map, r);
+    }
+  });
+
+  return map;
+}
+
+// ─── Item placement ──────────────────────────────────────────────────────────
+
 function placeItemsWithSpacing(
   itemChar: TileType,
   minCount: number,
@@ -73,8 +152,8 @@ function placeItemsWithSpacing(
   const items: [number, number][] = [];
 
   for (let i = 0; i < numItems; i++) {
-    let itemX: number;
-    let itemY: number;
+    let itemX = 0;
+    let itemY = 0;
     let attempts = 0;
 
     do {
@@ -86,9 +165,7 @@ function placeItemsWithSpacing(
         ([x, y]) => manhattanDistance(itemX, itemY, x, y) >= minSpacing,
       );
 
-      if (newMap[itemY][itemX] === Tiles.EMPTY && isFarEnough) {
-        break;
-      }
+      if (newMap[itemY][itemX] === Tiles.EMPTY && isFarEnough) break;
     } while (attempts < MAX_PLACEMENT_ATTEMPTS);
 
     if (attempts < MAX_PLACEMENT_ATTEMPTS) {
@@ -107,296 +184,73 @@ const placeItemsWithSpacingCurried = curry(placeItemsWithSpacing) as (
   minSpacing: number,
 ) => (map: Map) => Map;
 
-// Generates an entirely empty map with the given dimensions
-function createEmptyMap(width: number, height: number): Map {
-  return Array.from({ length: height }, () =>
-    Array.from({ length: width }, () => Tiles.EMPTY),
-  );
-}
+// ─── Exit & player placement ─────────────────────────────────────────────────
 
-function buildOuterWalls(map: Map): Map {
+function placeExit(map: Map): Map {
   const newMap = map.map((row) => [...row]);
-
   const width = mapWidth(newMap);
   const height = mapHeight(newMap);
 
-  for (let y = 0; y < height; y++) {
-    for (let x = 0; x < width; x++) {
-      if (y === 0 || y === height - 1 || x === 0 || x === width - 1) {
-        newMap[y][x] = randomWallType();
-      }
-    }
-  }
-
-  return newMap;
-}
-
-function buildInnerWalls(map: Map): Map {
-  const newMap = map.map((row) => [...row]);
-
-  const width = mapWidth(newMap);
-  const height = mapHeight(newMap);
-
-  // Generate 1-2 horizontal walls
-  const numHorizontalWalls = randomInt(1, 2);
-  for (let i = 0; i < numHorizontalWalls; i++) {
-    const y = randomInt(2, height - 3);
-    const startX = 1;
-    const endX = width - 2;
-
-    drawWallLine(newMap, startX, endX, y, true);
-    addGapsToWall(newMap, startX, endX, y, true);
-  }
-
-  // Generate 1-2 vertical walls
-  const numVerticalWalls = randomInt(1, 2);
-  for (let i = 0; i < numVerticalWalls; i++) {
-    const x = randomInt(2, width - 3);
-    const startY = 1;
-    const endY = height - 2;
-
-    drawWallLine(newMap, startY, endY, x, false);
-    addGapsToWall(newMap, startY, endY, x, false);
-  }
-
-  // Add 4-6 random wall blocks attached to existing walls
-  const numRandomBlocks = randomInt(4, 6);
-  for (let i = 0; i < numRandomBlocks; i++) {
-    const wallPositions: [number, number][] = [];
-
-    for (let y = 2; y < height - 2; y++) {
-      for (let x = 2; x < width - 2; x++) {
-        if (isWall(newMap[y][x])) {
-          const adjacentEmpty = [
-            [y - 1, x],
-            [y + 1, x],
-            [y, x - 1],
-            [y, x + 1],
-          ].some(
-            ([ny, nx]) =>
-              isInBounds(width, height, nx, ny, 1) &&
-              newMap[ny][nx] === Tiles.EMPTY,
-          );
-          if (adjacentEmpty) {
-            wallPositions.push([y, x]);
-          }
-        }
-      }
-    }
-
-    if (wallPositions.length > 0) {
-      const [wallY, wallX] =
-        wallPositions[Math.floor(Math.random() * wallPositions.length)];
-
-      const directions = [
-        [wallY - 1, wallX],
-        [wallY + 1, wallX],
-        [wallY, wallX - 1],
-        [wallY, wallX + 1],
-      ];
-      const emptyDirections = directions.filter(
-        ([ny, nx]) =>
-          isInBounds(width, height, nx, ny, 1) &&
-          newMap[ny][nx] === Tiles.EMPTY,
-      );
-
-      if (emptyDirections.length > 0) {
-        const [newY, newX] =
-          emptyDirections[Math.floor(Math.random() * emptyDirections.length)];
-        newMap[newY][newX] = randomWallType();
-      }
-    }
-  }
-
-  ensureAccessibility(newMap);
-
-  return newMap;
-}
-
-// Accessibility checking
-function ensureAccessibility(newMap: Map): void {
-  const width = mapWidth(newMap);
-  const height = mapHeight(newMap);
-
-  // Flood fill from a starting point to find all accessible cells
-  const floodFill = (startX: number, startY: number): Set<string> => {
-    const visited = new Set<string>();
-    const queue: [number, number][] = [[startX, startY]];
-
-    while (queue.length > 0) {
-      const [x, y] = queue.shift()!;
-      const key = `${x},${y}`;
-
-      if (visited.has(key)) continue;
-      if (!isInBounds(width, height, x, y, 1)) continue;
-      if (isWall(newMap[y][x])) continue;
-
-      visited.add(key);
-      queue.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
-    }
-
-    return visited;
-  };
-
-  // Find a starting point (first empty cell)
-  let startX = -1,
-    startY = -1;
-  for (let y = 1; y < height - 1 && startX === -1; y++) {
-    for (let x = 1; x < width - 1; x++) {
-      if (newMap[y][x] === Tiles.EMPTY) {
-        startX = x;
-        startY = y;
-        break;
-      }
-    }
-  }
-
-  if (startX === -1) return; // No empty cells
-
-  // Get all accessible cells from starting point
-  const accessible = floodFill(startX, startY);
-
-  // Find all empty cells that should be accessible
-  const allEmptyCells: [number, number][] = [];
+  // Find all empty cells and pick one far from edges for the exit
+  const candidates: [number, number][] = [];
   for (let y = 1; y < height - 1; y++) {
     for (let x = 1; x < width - 1; x++) {
-      if (newMap[y][x] === Tiles.EMPTY) {
-        allEmptyCells.push([x, y]);
-      }
+      if (newMap[y][x] === Tiles.EMPTY) candidates.push([x, y]);
     }
   }
 
-  // Find inaccessible cells
-  const inaccessible = allEmptyCells.filter(
-    ([x, y]) => !accessible.has(`${x},${y}`),
-  );
-
-  // For each inaccessible area, create an opening
-  for (const [inX, inY] of inaccessible) {
-    // Find the nearest wall that separates this cell from an accessible area
-    const queue: [number, number, number][] = [[inX, inY, 0]];
-    const visited = new Set<string>();
-    visited.add(`${inX},${inY}`);
-
-    while (queue.length > 0) {
-      const [x, y] = queue.shift()!;
-
-      const directions = [
-        [x + 1, y],
-        [x - 1, y],
-        [x, y + 1],
-        [x, y - 1],
-      ];
-
-      for (const [nx, ny] of directions) {
-        if (!isInBounds(width, height, nx, ny, 1)) continue;
-
-        const key = `${nx},${ny}`;
-        if (visited.has(key)) continue;
-        visited.add(key);
-
-        // If we hit a wall and there's an accessible area on the other side, break through
-        if (isWall(newMap[ny][nx])) {
-          const wallAdjacent = [
-            [nx + 1, ny],
-            [nx - 1, ny],
-            [nx, ny + 1],
-            [nx, ny - 1],
-          ];
-          const hasAccessibleNeighbor = wallAdjacent.some(([ax, ay]) =>
-            accessible.has(`${ax},${ay}`),
-          );
-
-          if (hasAccessibleNeighbor) {
-            newMap[ny][nx] = Tiles.EMPTY;
-            return ensureAccessibility(newMap); // Re-check recursively
-          }
-          continue; // Don't continue through walls
-        }
-
-        // Continue searching through empty spaces
-        if (newMap[ny][nx] === Tiles.EMPTY) {
-          queue.push([nx, ny, 0]);
-        }
-      }
-    }
-  }
+  if (candidates.length === 0) return newMap;
+  const [exitX, exitY] = candidates[randomInt(0, candidates.length - 1)];
+  newMap[exitY][exitX] = Tiles.EXIT;
+  return newMap;
 }
 
-function placeExit(existingMap: Map): Map {
-  const map = existingMap.map((row) => [...row]);
-  const width = mapWidth(map);
-  const height = mapHeight(map);
+function placePlayerStart(map: Map): Map {
+  const newMap = map.map((row) => [...row]);
+  const width = mapWidth(newMap);
+  const height = mapHeight(newMap);
 
-  const exitWall = randomInt(0, 3);
-  let exitX, exitY;
-  switch (exitWall) {
-    case 0: // top wall
-      exitX = randomInt(1, width - 2);
-      exitY = 0;
-      break;
-    case 1: // bottom wall
-      exitX = randomInt(1, width - 2);
-      exitY = height - 1;
-      break;
-    case 2: // left wall
-      exitX = 0;
-      exitY = randomInt(1, height - 2);
-      break;
-    default: // right wall
-      exitX = width - 1;
-      exitY = randomInt(1, height - 2);
-      break;
-  }
-
-  map[exitY][exitX] = 'X';
-
-  return map;
-}
-
-function placePlayerStart(existingMap: Map): Map {
-  const map = existingMap.map((row) => [...row]);
-
-  const width = mapWidth(map);
-  const height = mapHeight(map);
-
-  const exit = findCell(map, 'X');
-  if (!exit) return map;
+  const exit = findCell(newMap, Tiles.EXIT);
+  if (!exit) return newMap;
 
   const [exitX, exitY] = exit;
-  const minDistance = Math.max(width, height) / 2;
+  const minDistance = Math.max(width, height) / 3;
 
-  let playerX, playerY;
+  let playerX = 0;
+  let playerY = 0;
   let attempts = 0;
+
   do {
     playerX = randomInt(1, width - 2);
     playerY = randomInt(1, height - 2);
     attempts++;
   } while (
     attempts < MAX_PLACEMENT_ATTEMPTS &&
-    (map[playerY][playerX] !== Tiles.EMPTY ||
+    (newMap[playerY][playerX] !== Tiles.EMPTY ||
       manhattanDistance(playerX, playerY, exitX, exitY) < minDistance)
   );
 
   if (attempts < MAX_PLACEMENT_ATTEMPTS) {
-    map[playerY][playerX] = Tiles.PLAYER;
+    newMap[playerY][playerX] = Tiles.PLAYER;
   }
 
-  return map;
+  return newMap;
 }
 
+// ─── Public API ──────────────────────────────────────────────────────────────
+
 export function generateMap(width: number, height: number): Map {
+  const rawMap = buildDungeon(width, height);
+
   const map = pipe(
-    buildOuterWalls,
-    buildInnerWalls,
     placeExit,
     placePlayerStart,
-    placeItemsWithSpacingCurried(Tiles.MONSTER, 5, 10, 4),
-    placeItemsWithSpacingCurried(Tiles.HEALTH, 2, 3, 5),
-    placeItemsWithSpacingCurried(Tiles.COIN, 3, 5, 4),
-    placeItemsWithSpacingCurried(Tiles.WEB, 1, 3, 6),
-    placeItemsWithSpacingCurried(Tiles.TREASURE, 0, 1, 0),
-  )(createEmptyMap(width, height)) as Map;
+    placeItemsWithSpacingCurried(Tiles.MONSTER, 8, 16, 5),
+    placeItemsWithSpacingCurried(Tiles.HEALTH, 3, 5, 8),
+    placeItemsWithSpacingCurried(Tiles.COIN, 6, 10, 4),
+    placeItemsWithSpacingCurried(Tiles.WEB, 2, 4, 8),
+    placeItemsWithSpacingCurried(Tiles.TREASURE, 1, 3, 10),
+  )(rawMap) as Map;
 
   return map;
 }
